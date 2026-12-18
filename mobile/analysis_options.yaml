@@ -1,0 +1,12 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+  errors:
+    # Flutter 3.47 moved Material to package:material_ui, but media_kit_video still builds its
+    # controls on package:flutter/material.dart. The app uses that one too, so both share one
+    # Theme and one Material: the deprecation is expected here.
+    deprecated_member_use: ignore
+    deprecated_export_use: ignore

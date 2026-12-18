@@ -1,0 +1,70 @@
+/* Page: the header, a toolbar that stays in view on scroll, the grid of channel tiles, and a bar that floats
+   over the page while some channels are chosen. */
+
+.channels {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.channels__header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+}
+
+.channels__header-actions .button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Toolbar: sticks under the app header, on the page background, so the tiles slide under it. */
+.channels__toolbar {
+  position: sticky;
+  top: 56px;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 0 -4px;
+  padding: 10px 4px;
+  background-color: var(--bg);
+}
+
+.channels__toolbar .button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+}
+
+.channels__search {
+  flex: 1 1 260px;
+  max-width: 420px;
+}
+
+/* The tiles: as many columns as fit, each one as wide as the others. */
+.channels__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 600px) {
+  .channels__search {
+    max-width: none;
+    flex-basis: 100%;
+  }
+
+  .channels__grid {
+    gap: 8px;
+  }
+
+}

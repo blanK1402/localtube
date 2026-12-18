@@ -1,0 +1,202 @@
+.sidebar {
+  position: sticky;
+  top: var(--topbar-h);
+  flex-shrink: 0;
+  align-self: flex-start;
+  width: var(--sidebar-w);
+  height: calc(100vh - var(--topbar-h));
+  overflow-y: auto;
+  padding: var(--s-3) var(--s-3) var(--s-6);
+}
+
+/* The YouTube icons: hidden by default, shown on the desktop column (below) and on phones. */
+.sidebar__tab-icon {
+  display: none;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+}
+
+/* Desktop: the main entries use YouTube's icons, an outline that fills when selected. */
+.sidebar__item--tab .sidebar__tab-icon {
+  display: block;
+}
+
+/* Separates the administrator's entries from the main ones. Phones have no column: see below. */
+.sidebar__divider {
+  display: block;
+  height: 1px;
+  margin: 12px;
+  padding: 0;
+  border: 0;
+  background-color: var(--surface-2);
+}
+
+/* The phone bar's own link to the activity overview: only on phones (below). It is written with
+   `.sidebar__item` too, because `.sidebar__item` (further down) sets `display: flex` and would win
+   over a single-class rule, showing the link on the desktop column as well as the dropdown. */
+.sidebar__item.sidebar__item--bar {
+  display: none;
+}
+
+/* A selected entry fills its icon (the `ico-fill` shapes). Its cut-outs (`ico-cut`, a play triangle
+   or an arrow) take the background colour, so they read as holes in the filled shape. */
+.sidebar__item.active .ico-fill {
+  fill: currentColor;
+}
+
+.sidebar__item.active .ico-cut {
+  fill: var(--bg);
+  stroke: var(--bg);
+}
+
+.sidebar__item {
+  display: flex;
+  align-items: center;
+  gap: var(--s-6);
+  width: 100%;
+  height: 40px;
+  padding: 0 var(--s-3);
+  font: inherit;
+  font-size: var(--fs-md);
+  color: var(--text);
+  text-align: left;
+  text-decoration: none;
+  white-space: nowrap;
+  background: none;
+  border: 0;
+  border-radius: var(--r-pill);
+  cursor: pointer;
+}
+
+/* The administrator's tools are quieter than the main entries. */
+.sidebar__item--column {
+  color: var(--text-muted);
+}
+
+.sidebar__item:hover {
+  background-color: var(--surface);
+}
+
+.sidebar__item.active {
+  font-weight: var(--fw-medium);
+  color: var(--text);
+  background-color: var(--surface);
+  /* The 3px bar on the left marks the page; the icon turns yellow. */
+  box-shadow: inset 3px 0 0 var(--accent-ink);
+}
+
+.sidebar__item.active .sidebar__tab-icon {
+  color: var(--accent-ink);
+}
+
+/* Desktop: the column folds to a rail of icons by animating its width (the button is in the header,
+   App.tsx). The icons do not move: the sidebar's padding and the entry's padding put an icon's centre
+   at 36px, half of the rail, in both states, so folding only takes the labels away (clipped by the
+   width, and faded). */
+@media (min-width: 1001px) {
+  .sidebar {
+    overflow-x: hidden;
+    transition: width 0.28s var(--ease);
+  }
+
+  .sidebar--hidden {
+    display: none;
+  }
+
+  .sidebar--mini {
+    width: var(--sidebar-w-mini);
+  }
+
+  .sidebar__label,
+  .sidebar__item > span:last-child {
+    transition: opacity var(--t-med) var(--ease);
+  }
+
+  .sidebar--mini .sidebar__label,
+  .sidebar--mini .sidebar__item > span:last-child {
+    opacity: 0;
+  }
+
+  .sidebar--mini .sidebar__divider {
+    margin-inline: var(--s-2);
+  }
+
+  /* The yellow bar of the selected entry would be cut by the narrow pill; the icon already turns yellow. */
+  .sidebar--mini .sidebar__item.active {
+    box-shadow: none;
+  }
+}
+
+@media (min-width: 1001px) and (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .sidebar__label,
+  .sidebar__item > span:last-child {
+    transition: none;
+  }
+}
+
+/* Below 1000px the side column does not fit, so the navigation becomes a bar fixed to the
+   bottom of the screen, full width, with each item as a small icon beside its label. */
+@media (max-width: 1000px) {
+  .sidebar {
+    position: fixed;
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 40;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    box-sizing: border-box;
+    width: auto;
+    /* 80% of the first height (64px). The Shorts player and the page padding use the same variable. */
+    height: var(--bottom-bar-height);
+    padding: 0 4px env(safe-area-inset-bottom);
+    overflow: visible;
+    background-color: var(--bg);
+    border-top: 1px solid var(--surface-2);
+  }
+
+  /* The administrator's entries are in the Menu page on phones; the side column keeps them. */
+  .sidebar__item--column,
+  .sidebar__divider {
+    display: none;
+  }
+
+  .sidebar__item.sidebar__item--bar {
+    display: flex;
+  }
+
+  .sidebar__item {
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1px;
+    height: auto;
+    padding: 4px 4px;
+    font-size: var(--fs-2xs);
+    text-align: center;
+  }
+
+  /* Phones: the YouTube-style icons. A selected tab only fills its icon: no background, and the
+     label keeps its weight. */
+  .sidebar__tab-icon {
+    display: block;
+    width: 22px;
+    height: 22px;
+  }
+
+  .sidebar__item:hover,
+  .sidebar__item.active {
+    background: none;
+    font-weight: 400;
+  }
+}
+
+/* The wrapper of an entry's icon: invisible on the desktop column. The phone bar gives it the pill
+   that marks the selected tab (mobile.css). */
+.sidebar__icon {
+  display: contents;
+}

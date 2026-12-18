@@ -1,0 +1,125 @@
+/* Download: a quiet round button at the foot of a card, at the right of the title, and a popover under
+   it. Disabled once the video is stored or queued. */
+
+.video-download__trigger {
+  display: grid;
+  flex-shrink: 0;
+  align-self: flex-start;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: var(--text-muted);
+  background: none;
+  border: 0;
+  border-radius: var(--r-round);
+  cursor: pointer;
+}
+
+.video-download__trigger:hover:not(:disabled),
+.video-download__trigger[aria-expanded='true'] {
+  color: var(--on-accent);
+  background-color: var(--accent);
+}
+
+.video-download__trigger:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+@media (pointer: coarse) {
+  .video-download__trigger {
+    width: var(--touch);
+    height: var(--touch);
+  }
+}
+
+/* Fixed to the screen, so no box the card sits in clips it. */
+.video-download__popover {
+  position: fixed;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-sizing: border-box;
+  padding: 10px;
+  color: var(--text);
+  font-size: var(--fs-md);
+  background-color: var(--surface);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+}
+
+.video-download__hint {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+/* Qualities in one column. Each row: the quality (press to choose it), and at its right a download
+   button that is enabled only on the chosen row. */
+.video-download__qualities {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.video-download__row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.video-download__go {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  color: var(--accent-ink);
+  background-color: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.video-download__go:hover:not(:disabled) {
+  background-color: var(--surface-3);
+}
+
+.video-download__go:disabled {
+  color: var(--text-muted);
+  opacity: 0.35;
+  cursor: default;
+}
+
+.video-download__quality {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  padding: 0 8px;
+  font: inherit;
+  font-size: var(--fs-md);
+  font-weight: 400;
+  text-align: left;
+  color: var(--text-muted);
+  background-color: transparent;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.video-download__quality:hover {
+  color: var(--text);
+  background-color: var(--surface-3);
+}
+
+.video-download__quality[aria-pressed='true'],
+.video-download__quality[aria-pressed='true']:hover {
+  font-weight: 600;
+  color: var(--accent-ink);
+  background-color: transparent;
+}
+

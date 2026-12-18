@@ -1,0 +1,52 @@
+.search-bar {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 640px;
+  justify-self: center;
+  background-color: var(--surface);
+  border-radius: var(--r-round);
+  /* Focus is an inner grey ring (the yellow stays for "active"). */
+  transition: box-shadow var(--t-fast) var(--ease);
+}
+
+.search-bar:focus-within {
+  box-shadow: inset 0 0 0 1.5px var(--text-muted);
+}
+
+.search-bar__input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0 var(--s-5);
+  font: inherit;
+  font-size: var(--fs-body);
+  color: var(--text);
+  background: none;
+  border: 0;
+  outline: none;
+}
+
+.search-bar__input::placeholder {
+  color: var(--text-muted);
+}
+
+.search-bar__button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 40px;
+  padding: 0;
+  color: var(--text-muted);
+  border-radius: 0 var(--r-round) var(--r-round) 0;
+  cursor: pointer;
+}
+
+.search-bar__button:hover {
+  color: var(--text);
+}
+
+.search-bar__button svg {
+  fill: currentColor;
+}

@@ -1,0 +1,64 @@
+/* Dialog to add channels: the modal parts set the look; this sets the field, the videos-per-channel
+   row and the buttons on the bottom row. The field, the select and the buttons share one height. */
+
+.add-channels__field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.add-channels__label {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.add-channels__field .text-input {
+  width: 100%;
+}
+
+/* Bottom row: the videos-per-channel choice, then the buttons, all 40px tall. The label may wrap in two lines. */
+.add-channels__foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.add-channels__limit {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  font-size: var(--fs-sm);
+  line-height: 1.3;
+  color: var(--text-muted);
+}
+
+.add-channels__actions {
+  flex-shrink: 0;
+}
+
+.add-channels__actions .button {
+  height: 40px;
+}
+
+@media (max-width: 600px) {
+  .add-channels__field .text-input {
+    font-size: var(--fs-base);
+  }
+
+  /* On a phone the choice goes on a row of its own, above the buttons. */
+  .add-channels__foot {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .add-channels__limit {
+    justify-content: space-between;
+  }
+
+  .add-channels__actions .button {
+    flex: 1;
+  }
+}

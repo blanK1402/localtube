@@ -1,0 +1,21 @@
+.shorts-rail {
+  margin-bottom: var(--section-gap);
+}
+
+.shorts-rail__title {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin-bottom: var(--s-4);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-bold);
+}
+
+.shorts-rail__title svg {
+  color: var(--accent-ink);
+}
+
+/* The card fills its slot in the row. */
+.shorts-rail .video-card--short {
+  width: 100%;
+}

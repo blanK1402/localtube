@@ -1,0 +1,11 @@
+.user-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  font-weight: 600;
+  color: #ffffff;
+  border-radius: 50%;
+  object-fit: cover;
+}

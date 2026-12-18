@@ -1,0 +1,241 @@
+/* The sign-in: a form card on the page background with a pill button. Colours come from the theme tokens. */
+
+.login {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 32px 16px;
+  background-color: var(--bg);
+}
+
+.login__card {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  max-width: 420px;
+  padding: 36px 40px 40px;
+  color: var(--text);
+  background-color: var(--surface);
+  border-radius: var(--r-feature);
+}
+
+.login__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.login__app-name {
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-bold);
+  letter-spacing: -0.5px;
+}
+
+.login__heading {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.login__title {
+  margin: 0;
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-bold);
+  overflow-wrap: anywhere;
+}
+
+.login__subtitle {
+  margin: 0;
+  font-size: var(--fs-md);
+  color: var(--text-muted);
+}
+
+/* The chosen account, as a pill under the title. */
+.login__chip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  text-align: left;
+  background-color: var(--surface-2);
+  border-radius: var(--r-thumb);
+}
+
+.login__chip-name {
+  overflow: hidden;
+  flex: 1;
+  min-width: 0;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.login__accounts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  /* About five accounts show; the rest scroll, so the card does not outgrow the screen. */
+  max-height: min(340px, 45vh);
+  margin: 0;
+  padding: 2px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+/* One account: a quiet card; the picked one has the accent bar at its left. */
+.login__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  background-color: var(--surface);
+  border-radius: var(--r-thumb);
+  cursor: pointer;
+  transition: background-color var(--t-med) var(--ease), border-color var(--t-med) var(--ease);
+}
+
+.login__row:hover {
+  background-color: var(--surface-2);
+}
+
+.login__row[aria-pressed='true'] {
+  background-color: var(--surface-2);
+  box-shadow: inset 3px 0 0 var(--accent-ink);
+}
+
+.login__row-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.login__row-name {
+  overflow: hidden;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.login__row-caption {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+.login__actions {
+  display: flex;
+  gap: 10px;
+}
+
+.login__continue {
+  flex: 1;
+  min-width: 0;
+  border-radius: 999px;
+}
+
+.login__secondary {
+  flex-shrink: 0;
+  padding: 10px 16px;
+  font: inherit;
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--accent-ink);
+  background: none;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color var(--t-med) var(--ease);
+}
+
+.login__secondary:hover {
+  background-color: var(--surface-2);
+}
+
+/* The account list screen: narrower, everything centred. */
+.login__card--choose {
+  max-width: 360px;
+  padding: 32px 28px 28px;
+  text-align: center;
+}
+
+.login__card--choose .login__brand {
+  justify-content: center;
+}
+
+.login__card--choose .login__heading {
+  align-items: center;
+}
+
+.login__form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.login__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.login__label {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.login__field {
+  text-align: left;
+}
+
+.login__input {
+  position: relative;
+}
+
+.login__input .text-input {
+  width: 100%;
+  padding-right: 44px;
+}
+
+/* The eye sits inside the password box, on its right. */
+.login__reveal {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  display: inline-flex;
+  padding: 4px;
+  color: var(--text-muted);
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.login__reveal:hover {
+  color: var(--text);
+}
+
+@media (max-width: 480px) {
+  .login {
+    align-items: flex-start;
+    padding: 16px;
+  }
+
+  .login__card {
+    padding: 28px 24px 32px;
+  }
+}
+
+/* The lock message is all red, and its countdown does not jump as the digits change. */
+.login__locked .status-message__body {
+  color: var(--danger);
+  font-variant-numeric: tabular-nums;
+}

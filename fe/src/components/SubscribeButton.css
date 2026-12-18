@@ -1,0 +1,75 @@
+/* Subscribe button of a channel, shared by the watch page, the Shorts player and the landscape
+   phone player. The colours and the labels change with a transition, never in one jump. */
+.subscribe-button {
+  flex-shrink: 0;
+  height: 36px;
+  padding: 0 16px;
+  color: var(--on-accent);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  background-color: var(--accent);
+  border: 0;
+  border-radius: 18px;
+  cursor: pointer;
+  transition:
+    background-color 260ms ease,
+    color 260ms ease,
+    transform 120ms ease;
+}
+
+.subscribe-button:hover {
+  background-color: var(--accent-hover);
+}
+
+.subscribe-button:active {
+  transform: scale(0.96);
+}
+
+/* Keyboard focus: a faint, translucent ring hugging the pill, instead of the browser's default one. */
+.subscribe-button:focus-visible {
+  outline: 1px solid color-mix(in srgb, var(--text) 35%, transparent);
+  outline-offset: 1px;
+}
+
+.subscribe-button--on {
+  color: var(--text);
+  background-color: var(--surface-2);
+}
+
+.subscribe-button--on:hover {
+  background-color: var(--surface-3);
+}
+
+/* The two labels share one cell: the button takes the width of the longer one, always. */
+.subscribe-button__labels {
+  display: inline-grid;
+  justify-items: center;
+}
+
+.subscribe-button__label {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+  transition:
+    opacity 220ms ease,
+    transform 220ms ease,
+    visibility 0s linear 0s;
+}
+
+/* The label that is not shown fades out, scaled down a little, and leaves the accessibility tree. */
+.subscribe-button__label[aria-hidden='true'] {
+  opacity: 0;
+  transform: scale(0.85);
+  visibility: hidden;
+  transition:
+    opacity 220ms ease,
+    transform 220ms ease,
+    visibility 0s linear 220ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .subscribe-button,
+  .subscribe-button__label,
+  .subscribe-button__label[aria-hidden='true'] {
+    transition: none;
+  }
+}

@@ -1,0 +1,283 @@
+/* The audio and subtitle menu of the players. The parent places the wrapper (`className`); the
+   panel opens below the button unless the parent moves it. */
+.track-menu {
+  position: relative;
+  display: inline-flex;
+}
+
+.track-menu__button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  color: #fff;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.track-menu__button:hover,
+.track-menu__button[aria-expanded='true'] {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.track-menu__button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -2px;
+}
+
+.track-menu__panel {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 200px;
+  max-width: 80vw;
+  max-height: 60vh;
+  margin-top: 8px;
+  padding: 10px;
+  overflow-y: auto;
+  color: #fff;
+  font-size: var(--fs-md);
+  text-align: left;
+  background: rgba(20, 20, 20, 0.95);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+.track-menu__group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.track-menu__title {
+  margin: 0 0 4px 8px;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.track-menu__option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.track-menu__option:hover,
+.track-menu__option:focus-visible {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.track-menu__option[aria-pressed='true'] {
+  font-weight: 600;
+}
+
+.track-menu__check {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: 16px;
+}
+
+.track-menu__label {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+/* With nothing to choose, the panel only says so. */
+.track-menu__empty {
+  margin: 0;
+  padding: 8px 12px;
+  max-width: 240px;
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+/* The option that opens the search for subtitles online, apart from the tracks. */
+.track-menu__find {
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 0 0 6px 6px;
+}
+
+/* The search needs more room than the list of tracks. */
+.track-menu__panel--wide {
+  width: 380px;
+}
+
+.track-search {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.track-search__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  padding: 4px 8px 4px 4px;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.track-search__back:hover,
+.track-search__back:focus-visible {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.track-search__form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.track-search__label {
+  margin-left: 8px;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.track-search__row {
+  display: flex;
+  gap: 8px;
+}
+
+.track-search__row .select {
+  flex: 1;
+  min-width: 0;
+}
+
+.track-search__row .select__trigger {
+  justify-content: space-between;
+  width: 100%;
+}
+
+.track-search__action {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  color: #000;
+  font: inherit;
+  font-weight: 600;
+  background: #fff;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.track-search__action:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.track-search__note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+}
+
+.track-search__note--error {
+  color: var(--danger);
+}
+
+.track-search__results {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.track-search__result {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 6px;
+}
+
+.track-search__result:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.track-search__language {
+  flex-shrink: 0;
+  min-width: 2.5em;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.track-search__release {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+}
+
+.track-search__badge {
+  align-self: flex-start;
+  padding: 0 6px;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: #000;
+  background: var(--accent);
+  border-radius: 3px;
+}
+
+.track-search__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.track-search__tag {
+  font-size: var(--fs-xs);
+  opacity: 0.7;
+}
+
+.track-search__tag + .track-search__tag::before {
+  content: '·';
+  margin-right: 4px;
+}

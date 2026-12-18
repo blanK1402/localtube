@@ -1,0 +1,9 @@
+.select-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+  font-size: var(--fs-md);
+  color: var(--text-muted);
+  cursor: pointer;
+}

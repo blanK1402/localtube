@@ -1,0 +1,214 @@
+/*
+ * The phone's design. Everything here sits inside a media query, so the desktop is untouched:
+ * `max-width: 1000px` is the bottom bar (phones and small tablets), `max-width: 600px` is the
+ * phone's own layout (single-row header, edge-to-edge cards, chips).
+ * It is imported after App.css and every selector starts with `.app`, so it wins over the
+ * component sheets (also over the lazy pages', which load later).
+ */
+
+/* ---------- Bottom bar ---------- */
+
+@media (max-width: 1000px) {
+  :root {
+    /* The bar's own 60px plus the home indicator's inset. Page padding, mini player, Shorts and toasts use it. */
+    --bottom-bar-height: calc(60px + env(safe-area-inset-bottom, 0px));
+    /* The solid colour of the selected tab's pill, so the icon's cut-outs match it exactly. */
+    --tab-pill: var(--accent);
+  }
+
+  .app .sidebar {
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 2px;
+    padding: 0 8px env(safe-area-inset-bottom, 0px);
+
+    background-color: color-mix(in srgb, var(--bg) 90%, transparent);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    backdrop-filter: blur(18px) saturate(1.4);
+  }
+
+  .app .sidebar .sidebar__item {
+    flex: 1 1 0;
+    min-width: 0;
+    gap: 4px;
+    justify-content: center;
+    padding: 0;
+    font-size: var(--fs-2xs);
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    color: var(--text-muted);
+    background: none;
+    border-radius: 0;
+    transition: color var(--t-med) var(--ease);
+  }
+
+  .app .sidebar .sidebar__item:hover {
+    background: none;
+  }
+
+  /* The icon sits in a pill that fills when the tab is selected, like Material 3's navigation bar. */
+  .app .sidebar .sidebar__icon {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 30px;
+    border-radius: 15px;
+    transition: background-color 200ms ease, transform 120ms ease;
+  }
+
+  .app .sidebar .sidebar__tab-icon {
+    width: 24px;
+    height: 24px;
+  }
+
+  .app .sidebar .sidebar__item:active .sidebar__icon {
+    transform: scale(0.92);
+  }
+
+  .app .sidebar .sidebar__item.active {
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .app .sidebar .sidebar__item.active {
+    box-shadow: none;
+  }
+
+  .app .sidebar .sidebar__item.active .sidebar__icon,
+  .app .sidebar .sidebar__item.active .sidebar__tab-icon {
+    color: var(--on-accent);
+  }
+
+  .app .sidebar .sidebar__item.active .sidebar__icon {
+    background-color: var(--tab-pill);
+  }
+
+  .app .sidebar .sidebar__item.active .ico-cut {
+    fill: var(--tab-pill);
+    stroke: var(--tab-pill);
+  }
+
+  /* On the Shorts screen the bar is black and flat, so it reads as part of the video. */
+  .app--shorts .sidebar {
+    background-color: var(--player-bg);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+
+  /* Feedback and the floating video stay clear of the bar. */
+  .app .mini-player {
+    bottom: calc(var(--bottom-bar-height) + 12px);
+  }
+
+  .toast {
+    inset: auto 12px calc(var(--bottom-bar-height) + 12px) 12px;
+    max-width: none;
+  }
+}
+
+@media (max-width: 1000px) and (prefers-reduced-motion: reduce) {
+  .app .sidebar .sidebar__item,
+  .app .sidebar .sidebar__icon {
+    transition: none;
+  }
+}
+
+/* ---------- Phone layout ---------- */
+
+@media (max-width: 600px) {
+  /* Page: a little more side room for ordinary pages; the home goes edge to edge inside it. */
+  .app .app__main {
+    padding: 4px 12px var(--s-4);
+  }
+
+  .app .app__main--watch {
+    padding: 0 0 var(--s-4);
+  }
+
+  .app .home {
+    margin: 0 -12px;
+  }
+
+  /* Sections: titles keep a margin, long videos run from edge to edge, Shorts are an inset 2-column grid. */
+  .app .video-section {
+    margin-bottom: 28px;
+  }
+
+  .app .video-section__title,
+  .app .continue-watching__title {
+    margin-bottom: 12px;
+    padding: 0 12px;
+    font-size: var(--fs-lg);
+  }
+
+  .app .video-section__grid {
+    gap: 24px 8px;
+  }
+
+  .app .video-section__grid:has(.video-card--short),
+  .app .video-section__grid:has(.video-card-skeleton--short) {
+    padding: 0 12px;
+  }
+
+  .app .video-card {
+    gap: 10px;
+  }
+
+  .app .video-section__grid .video-card:not(.video-card--short) .video-card__thumbnail,
+  .app .video-section__grid .video-card-skeleton:not(.video-card-skeleton--short) .video-card-skeleton__thumb {
+    border-radius: 0;
+  }
+
+  .app .video-card:not(.video-card--short) .video-card__body,
+  .app .video-section__grid .video-card-skeleton:not(.video-card-skeleton--short) .video-card-skeleton__body {
+    padding: 0 12px;
+  }
+
+  .app .video-card--short {
+    width: 100%;
+  }
+
+  .app .video-card__title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    margin-bottom: 2px;
+    font-size: var(--fs-body);
+    line-height: 1.35;
+    white-space: normal;
+  }
+
+  .app .video-card__channel,
+  .app .video-card__meta {
+    font-size: var(--fs-sm);
+  }
+
+  .app .video-card__duration {
+    right: 8px;
+    bottom: 8px;
+  }
+
+  /* Rows that scroll sideways (continue watching): the cards peek at the right edge, and snap. */
+  .app .continue-watching {
+    margin-bottom: 28px;
+  }
+
+  .app .continue-watching__row {
+    gap: 12px;
+    padding: 0 12px 4px;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 12px;
+    scrollbar-width: none;
+  }
+
+  .app .continue-watching__row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .app .continue-watching__item {
+    width: min(78vw, 300px) !important;
+    scroll-snap-align: start;
+  }
+}

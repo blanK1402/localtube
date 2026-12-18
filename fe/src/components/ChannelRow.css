@@ -1,0 +1,41 @@
+.channel-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 12px;
+  border-radius: var(--r-pill);
+  transition: background-color var(--t-med) var(--ease);
+}
+
+.channel-row:hover {
+  background-color: var(--surface);
+}
+
+.channel-row--selected,
+.channel-row--selected:hover {
+  background-color: var(--surface-2);
+  box-shadow: inset 3px 0 0 var(--accent-ink);
+}
+
+.channel-row__info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.channel-row__name {
+  overflow: hidden;
+  font-size: var(--fs-body);
+  font-weight: 500;
+  color: var(--text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.channel-row__meta {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}

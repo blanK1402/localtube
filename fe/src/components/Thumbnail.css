@@ -1,0 +1,21 @@
+/* Thumbnails fade in once they have loaded, instead of appearing all at once. */
+.thumbnail-fade {
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+
+.thumbnail-fade.is-loaded {
+  opacity: 1;
+}
+
+/* Grey placeholder of a thumbnail that could not be loaded. */
+.thumbnail-placeholder {
+  display: block;
+  background: linear-gradient(120deg, var(--surface-2), var(--surface-3));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thumbnail-fade {
+    transition: none;
+  }
+}

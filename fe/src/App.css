@@ -1,0 +1,194 @@
+/* Height of the bottom bar on phones (Sidebar.css). The page padding and the Shorts player use it too. */
+:root {
+  --bottom-bar-height: 51px;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+/* Header: menu button and logo on the left, search centered, downloads and account on the right. */
+.app__header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 640px) 1fr;
+  align-items: center;
+  gap: var(--s-4);
+  height: var(--topbar-h);
+  padding: 0 var(--s-4);
+  background-color: var(--bg);
+}
+
+.app__header .search-bar {
+  grid-column: 2;
+}
+
+.app__account {
+  grid-column: 3;
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+/* Phones: the header takes two rows, logo and account first, then the search. It is not
+   sticky there, so it scrolls away and does not eat the screen. */
+@media (max-width: 1000px) {
+  .app__menu-button:not(.app__back),
+  .app__downloads {
+    display: none;
+  }
+}
+
+.app__start {
+  grid-column: 1;
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.app__menu-button,
+.app__downloads {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: var(--text);
+  border-radius: var(--r-round);
+  transition: background-color var(--t-fast) var(--ease);
+}
+
+.app__search-open,
+.app__search-back {
+  position: relative;
+  display: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: var(--text);
+  border-radius: var(--r-round);
+}
+
+.app__menu-button:hover,
+.app__downloads:hover,
+.app__search-open:hover,
+.app__search-back:hover {
+  background-color: var(--surface);
+}
+
+/* A yellow dot when something is downloading now. */
+.app__downloads--busy::after {
+  content: '';
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 8px;
+  height: 8px;
+  background-color: var(--accent);
+  border-radius: var(--r-round);
+}
+
+.app__home {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-bold);
+  letter-spacing: -0.01em;
+  color: var(--text);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* Phones: one fixed row, logo at the left, search button and account at the right. The button turns
+   the row into the search field (App.tsx adds `app__header--searching`). */
+@media (max-width: 600px) {
+  .app__header {
+    position: sticky;
+    display: flex;
+    gap: var(--s-2);
+    padding: env(safe-area-inset-top, 0px) var(--s-4) 0;
+    height: calc(var(--topbar-h) + env(safe-area-inset-top, 0px));
+  }
+
+  .app__start {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .app__account {
+    margin-left: auto;
+  }
+
+  .app__search-open,
+  .app__search-back {
+    display: grid;
+  }
+
+  .app__header .search-bar {
+    display: none;
+    max-width: none;
+  }
+
+  .app__header--searching .search-bar {
+    display: flex;
+    flex: 1;
+  }
+
+  .app__header--searching .app__start,
+  .app__header--searching .app__account {
+    display: none;
+  }
+}
+
+.app__body {
+  display: flex;
+  flex: 1;
+  align-items: flex-start;
+}
+
+.app__main {
+  flex: 1;
+  min-width: 0;
+  padding: var(--s-8);
+}
+
+.app__main--watch {
+  padding: var(--s-8) 24px;
+}
+
+/* Narrow screens on the watch page: the header (search and filters) is left out, so the video
+   is the first thing on the page. The bottom bar still gives the way to the other pages. */
+@media (max-width: 1000px) {
+  .app__main--watch {
+    padding: 0 0 var(--s-4);
+  }
+
+  .app__header--watch {
+    display: none;
+  }
+}
+
+/* Below 1000px the navigation is a bar fixed to the bottom, so the page keeps clear of it. */
+@media (max-width: 1000px) {
+  .app__body {
+    padding-bottom: var(--bottom-bar-height);
+  }
+}
+
+@media (max-width: 600px) {
+  /* Phones: the side margin is half of the usual one (8px instead of 16px). */
+  .app__main {
+    padding: var(--s-4) calc(var(--s-4) / 2);
+  }
+
+  .app__main--watch {
+    padding: 0 0 var(--s-4);
+  }
+}

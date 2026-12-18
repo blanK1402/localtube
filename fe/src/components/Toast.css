@@ -1,0 +1,41 @@
+/* Feedback of an action: a card at the bottom right of the screen, above the page. */
+.toast {
+  position: fixed;
+  /* A popover: the browser centers it with inset 0 and margin auto, and gives it a border and colors. */
+  inset: auto 24px 24px auto;
+  margin: 0;
+  overflow: visible;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100vw - 48px);
+  padding: 12px 16px;
+  font-size: var(--fs-md);
+  color: var(--text);
+  background-color: var(--surface-2);
+  border: 1px solid transparent;
+  border-radius: 12px;
+  box-shadow: var(--shadow-pop);
+  animation: toast-in var(--t-med) var(--ease);
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.toast__icon {
+  flex-shrink: 0;
+  color: var(--success);
+}
+
+.toast__text {
+  min-width: 0;
+}
+
+.toast--error .toast__icon {
+  color: var(--danger);
+}

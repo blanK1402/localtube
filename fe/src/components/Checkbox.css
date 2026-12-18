@@ -1,0 +1,63 @@
+/* The check of the app: a square box, empty until chosen, then solid accent with a dark tick. `.checkbox` is the
+   real input (forms, rows, cards that need the keyboard); `.select-mark` is the same look for a card that is
+   itself the control. `--over` is for marks that sit on a picture. */
+
+.checkbox,
+.select-mark {
+  position: relative;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  background-color: transparent;
+  border: 2px solid var(--text-muted);
+  border-radius: 5px;
+  transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+}
+
+.checkbox {
+  appearance: none;
+  cursor: pointer;
+}
+
+.checkbox:hover:not(:disabled) {
+  border-color: var(--text);
+}
+
+.checkbox--over,
+.select-mark--over {
+  background-color: var(--scrim);
+  border-color: var(--on-scrim);
+}
+
+.checkbox:checked,
+.select-mark--checked,
+.checkbox--over:checked,
+.select-mark--over.select-mark--checked {
+  background-color: var(--accent);
+  border-color: var(--accent);
+}
+
+.checkbox:checked::after,
+.select-mark--checked::after {
+  position: absolute;
+  top: 2px;
+  left: 5px;
+  width: 5px;
+  height: 9px;
+  content: '';
+  border: solid var(--on-accent);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.checkbox:checked:hover:not(:disabled) {
+  background-color: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.checkbox:disabled {
+  opacity: 0.45;
+  cursor: default;
+}

@@ -1,0 +1,57 @@
+/* Base of every modal dialog. Each dialog sets its own size and look on top of this. */
+
+.modal {
+  max-width: none;
+  margin: auto;
+  padding: 0;
+  color: var(--text);
+  background-color: var(--surface);
+  border: 1px solid transparent;
+  border-radius: var(--r-feature);
+  box-shadow: var(--shadow-pop);
+}
+
+.modal::backdrop {
+  background-color: var(--scrim);
+}
+
+/* Widths, for the dialogs that do not need their own. */
+.modal--sm {
+  width: min(400px, calc(100vw - 32px));
+}
+
+.modal--md {
+  width: min(480px, calc(100vw - 32px));
+}
+
+/* Parts every dialog shares: the padded column, the title row and the buttons. */
+.modal__body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+}
+
+.modal__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.modal__title {
+  margin: 0;
+  font-size: var(--fs-lg);
+  font-weight: 600;
+}
+
+.modal__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* The select's menu may open below the dialog's bottom edge. */
+.modal--open-menu {
+  overflow: visible;
+}

@@ -1,0 +1,17 @@
+/* Confirmation dialog: the modal parts set the look; this is its message and the choice inside it. */
+
+.confirm__message {
+  font-size: var(--fs-md);
+  line-height: 1.5;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+/* A choice inside the dialog, such as a checkbox with its text. */
+.confirm__check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-md);
+  cursor: pointer;
+}

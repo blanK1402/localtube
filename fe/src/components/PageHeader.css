@@ -1,0 +1,83 @@
+/* Header of a page: a link back, then the title with its icon and count and the line under it
+   as one block, with the action of the page on its right, centered on that block. */
+
+.page-header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.page-header__main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 0;
+}
+
+.page-header__text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.page-header__action {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+}
+
+/* Narrow screens: no room beside the text, so the action goes under it, full width. */
+@media (max-width: 600px) {
+  .page-header__main {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .page-header__action > * {
+    flex: 1;
+    justify-content: center;
+  }
+}
+
+.page-header__title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: var(--fs-h2);
+  font-weight: 600;
+}
+
+.page-header__count {
+  padding: 2px 10px;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--text-muted);
+  background-color: var(--surface-2);
+  border-radius: 10px;
+}
+
+.page-header__subtitle {
+  max-width: 560px;
+  font-size: var(--fs-md);
+  color: var(--text-muted);
+}
+
+.page-header__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  padding: 6px 10px 6px 6px;
+  font-size: var(--fs-md);
+  color: var(--text-muted);
+  text-decoration: none;
+  border-radius: 8px;
+}
+
+.page-header__back:hover {
+  color: var(--text);
+  background-color: var(--surface-2);
+}

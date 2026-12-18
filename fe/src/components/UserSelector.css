@@ -1,0 +1,19 @@
+.user-selector {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.user-selector__trigger {
+  display: flex;
+  align-items: center;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.user-selector__trigger:hover {
+  opacity: 0.85;
+}
+

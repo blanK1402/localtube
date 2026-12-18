@@ -1,0 +1,131 @@
+/* Like and dislike in one pill, as YouTube's: the whole pill is rounded, the icons fill when pressed,
+   and a ring bursts out of the icon at each press. The watch page and the player share it. */
+.reaction-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  overflow: hidden;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
+  background-color: var(--surface-2);
+  border-radius: var(--r-round);
+}
+
+.reaction-pill__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+  padding: 0 18px;
+  color: var(--text);
+  cursor: pointer;
+  /* No grey flash on tap: mobile browsers paint a highlight over the tapped element. */
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Only where a pointer can hover: on a touch screen the hover would stick after a tap and leave
+   a grey box around the button. */
+@media (hover: hover) {
+  .reaction-pill__button:hover {
+    background-color: var(--surface-3);
+  }
+
+}
+
+/* A pressed button keeps the pill's grey: only its icon fills, in the accent colour (a yellow
+   background was too loud). Like and dislike share the colour, here and over the player. */
+.reaction-pill__button[aria-pressed='true'] {
+  color: var(--accent-ink);
+}
+
+/* The icon: a box for the burst ring, which is drawn around it. */
+.reaction-pill__icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* The ring: it starts on the icon and grows out of it, fading, each time the button is pressed. */
+.reaction-pill__icon::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  height: 100%;
+  margin: -50% 0 0 -50%;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.reaction-pill__button[aria-pressed='true'] .reaction-pill__icon::after {
+  animation: reaction-pill-burst 520ms ease-out;
+}
+
+/* Pressed: the icon bounces once. It runs each time the button is switched on. */
+.reaction-pill__button[aria-pressed='true'] svg {
+  animation: reaction-pill-bounce 420ms cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+
+/* The count rolls up when it changes (the count element is keyed by its number). */
+.reaction-pill__count {
+  animation: reaction-pill-count 220ms ease-out;
+}
+
+.reaction-pill__button:active {
+  transform: scale(0.94);
+}
+
+@keyframes reaction-pill-bounce {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.35);
+  }
+  65% {
+    transform: scale(0.92);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes reaction-pill-burst {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+
+@keyframes reaction-pill-count {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reaction-pill__button[aria-pressed='true'] svg,
+  .reaction-pill__button[aria-pressed='true'] .reaction-pill__icon::after,
+  .reaction-pill__count {
+    animation: none;
+  }
+}
+
+.reaction-pill__divider {
+  width: 1px;
+  height: 24px;
+  background-color: var(--surface-3);
+}

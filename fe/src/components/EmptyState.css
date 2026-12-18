@@ -1,0 +1,42 @@
+/* A list with nothing to show: the icon on a soft tile, the line, the hint and the way out, centred. */
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-2);
+  padding: 56px 16px;
+  text-align: center;
+}
+
+.empty-state--compact {
+  padding: 28px 12px;
+}
+
+.empty-state__icon {
+  box-sizing: content-box;
+  padding: 16px;
+  margin-bottom: var(--s-2);
+  color: var(--accent-ink);
+  background-color: var(--surface-2);
+  border-radius: var(--r-feature);
+}
+
+.empty-state__title {
+  margin: 0;
+  max-width: 420px;
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-bold);
+  overflow-wrap: anywhere;
+}
+
+.empty-state__text {
+  margin: 0;
+  max-width: 420px;
+  font-size: var(--fs-md);
+  color: var(--text-muted);
+}
+
+.empty-state__action {
+  margin-top: var(--s-3);
+}

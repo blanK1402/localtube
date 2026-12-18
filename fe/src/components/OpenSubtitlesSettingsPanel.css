@@ -1,0 +1,12 @@
+.opensubtitles-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.opensubtitles-field > .setting-field__input {
+  flex: 1;
+  min-width: 0;
+}

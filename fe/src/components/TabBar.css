@@ -1,0 +1,52 @@
+/* Tabs of a page: the downloads by state, the stored videos by state. Pills, like the home filters. */
+.tab-bar {
+  display: flex;
+  gap: var(--s-2);
+  padding-bottom: var(--s-1);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tab-bar__tab {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--s-2);
+  height: 34px;
+  padding: 0 var(--s-4);
+  font: inherit;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-medium);
+  color: var(--text);
+  background-color: var(--surface);
+  border: 0;
+  border-radius: var(--r-pill);
+  cursor: pointer;
+  transition: background-color var(--t-fast) var(--ease);
+}
+
+.tab-bar__tab:hover {
+  background-color: var(--surface-2);
+}
+
+/* The chosen tab: the text colour as the fill, the background colour as the letters. */
+.tab-bar__tab--active,
+.tab-bar__tab--active:hover {
+  color: var(--bg);
+  background-color: var(--text);
+}
+
+.tab-bar__count {
+  min-width: 22px;
+  padding: 1px 6px;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  text-align: center;
+  background-color: var(--surface-2);
+  border-radius: 10px;
+}
+
+.tab-bar__tab--active .tab-bar__count {
+  color: var(--bg);
+  background-color: color-mix(in srgb, var(--bg) 22%, transparent);
+}

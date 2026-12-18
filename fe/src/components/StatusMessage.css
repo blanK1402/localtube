@@ -1,0 +1,59 @@
+.status-message {
+  font-size: var(--fs-md);
+  color: var(--text-muted);
+}
+
+.status-message--error {
+  color: var(--danger);
+}
+
+/* The retry button sits on the line of the message, in the message's own text size. */
+.status-message__retry {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 8px;
+  vertical-align: middle;
+}
+
+.status-message--empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-3);
+  padding: 40px 16px;
+  text-align: center;
+}
+
+/* An error is a quiet tinted strip: a small icon and the text, no borders or shadows. */
+.status-message--error.status-message--note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 12px;
+  color: var(--text);
+  border-radius: var(--r-thumb);
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+}
+
+.status-message__icon {
+  flex: none;
+  margin-top: 1px;
+  color: var(--danger);
+}
+
+.status-message__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.status-message__detail {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,6 @@
+/* The workers and the speed limit one under the other, as in the settings sections. */
+.limits-dialog__fields {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}

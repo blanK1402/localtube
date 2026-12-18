@@ -1,0 +1,492 @@
+/*
+ * Download from channels: a sheet with two halves. The recipe (how many videos, which kind, which
+ * quality) on the left, with a big counter of what will be queued; the wall of channels on the right,
+ * where a channel is picked by tapping its picture. On a phone the sheet is the whole screen, the
+ * recipe folds under one line and the launch button stays at the bottom.
+ */
+
+.sub-dl {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sub-dl__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.sub-dl__hint {
+  margin: 0;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
+  color: var(--text-muted);
+}
+
+/* ---- The sheet ---- */
+
+.sub-dl__dialog {
+  width: min(1120px, calc(100vw - 48px));
+  max-width: none;
+  height: min(820px, calc(100dvh - 48px));
+  max-height: none;
+  overflow: hidden;
+}
+
+.sub-dl__dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.sub-dl__sheet {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.sub-dl__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: var(--s-5) var(--s-6) var(--s-3);
+}
+
+.sub-dl__title {
+  margin: 0;
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-tight);
+}
+
+.sub-dl__close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: var(--text);
+  border-radius: var(--r-round);
+  transition: background-color var(--t-fast) var(--ease);
+}
+
+.sub-dl__close:hover {
+  background-color: var(--surface-2);
+}
+
+.sub-dl__layout {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: var(--s-5);
+  min-height: 0;
+  padding: 0 var(--s-6) var(--s-4);
+}
+
+/* ---- The recipe ---- */
+
+.sub-dl__recipe {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-6);
+  min-height: 0;
+  padding: var(--s-6) var(--s-5);
+  overflow-y: auto;
+  background-color: var(--bg);
+  border-radius: var(--r-feature);
+}
+
+.sub-dl__hero {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+/* The number of videos the choice can queue: the first thing to read, and it changes as you choose. */
+.sub-dl__total {
+  font-size: calc(var(--fs-display) * 1.9);
+  font-weight: var(--fw-bold);
+  line-height: 1;
+  letter-spacing: -2px;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-ink);
+}
+
+.sub-dl__total-label {
+  display: flex;
+  flex-direction: column;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-medium);
+}
+
+.sub-dl__total-label small {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-regular);
+  color: var(--text-muted);
+}
+
+.sub-dl__settings-toggle {
+  display: none;
+}
+
+.sub-dl__fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+
+.sub-dl__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  min-width: 0;
+}
+
+.sub-dl__label {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  color: var(--text-muted);
+}
+
+.sub-dl__field .select,
+.sub-dl__field .select__trigger {
+  display: flex;
+  width: 100%;
+}
+
+.sub-dl__field .text-input {
+  width: 100%;
+}
+
+/* A plain number box: no spinner arrows. */
+.sub-dl__field .text-input[type='number'] {
+  appearance: textfield;
+}
+
+.sub-dl__field .text-input[type='number']::-webkit-inner-spin-button,
+.sub-dl__field .text-input[type='number']::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+.sub-dl__recipe .sub-dl__hint {
+  margin-top: auto;
+}
+
+/* ---- The wall of channels ---- */
+
+.sub-dl__wall {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  min-width: 0;
+  min-height: 0;
+}
+
+.sub-dl__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+.sub-dl__chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--s-2);
+  height: 36px;
+  padding: 0 var(--s-3) 0 var(--s-4);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-medium);
+  color: var(--text);
+  background-color: var(--surface-2);
+  border-radius: var(--r-round);
+  transition: background-color var(--t-fast) var(--ease);
+}
+
+.sub-dl__chip:hover {
+  background-color: var(--surface-3);
+}
+
+.sub-dl__chip[aria-pressed='true'] {
+  color: var(--on-accent);
+  background-color: var(--accent);
+}
+
+.sub-dl__chip-count {
+  font-size: var(--fs-sm);
+  opacity: 0.7;
+}
+
+.sub-dl__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.sub-dl__search {
+  flex: 1 1 200px;
+}
+
+.sub-dl__quick {
+  display: flex;
+  gap: var(--s-1);
+  margin-left: auto;
+}
+
+.sub-dl__quick button {
+  height: 36px;
+  padding: 0 var(--s-3);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-medium);
+  color: var(--text-muted);
+  border-radius: var(--r-round);
+  transition:
+    color var(--t-fast) var(--ease),
+    background-color var(--t-fast) var(--ease);
+}
+
+.sub-dl__quick button:hover {
+  color: var(--text);
+  background-color: var(--surface-2);
+}
+
+.sub-dl__grid {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: var(--s-2);
+  align-content: start;
+  min-height: 0;
+  margin: 0;
+  padding: var(--s-1);
+  overflow-y: auto;
+  list-style: none;
+}
+
+/* A channel: its picture and name. Picked, it is lit and has a check; left out, it is grey. */
+.sub-dl__tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-2);
+  width: 100%;
+  height: 100%;
+  padding: var(--s-3) var(--s-2);
+  color: var(--text-muted);
+  text-align: center;
+  background-color: var(--bg);
+  border-radius: var(--r-feature);
+  transition:
+    background-color var(--t-fast) var(--ease),
+    box-shadow var(--t-fast) var(--ease),
+    transform var(--t-fast) var(--ease);
+}
+
+.sub-dl__tile:hover {
+  background-color: var(--surface-2);
+}
+
+.sub-dl__tile:active {
+  transform: scale(0.97);
+}
+
+.sub-dl__tile[aria-pressed='true'] {
+  color: var(--text);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.sub-dl__tile-pic {
+  position: relative;
+  display: grid;
+}
+
+.sub-dl__tile .user-avatar {
+  filter: grayscale(1);
+  opacity: 0.5;
+  transition:
+    filter var(--t-med) var(--ease),
+    opacity var(--t-med) var(--ease);
+}
+
+.sub-dl__tile[aria-pressed='true'] .user-avatar {
+  filter: none;
+  opacity: 1;
+}
+
+.sub-dl__tile-check {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  color: var(--on-accent);
+  background-color: var(--accent);
+  border: 2px solid var(--bg);
+  border-radius: var(--r-round);
+  transform: scale(0);
+  transition: transform var(--t-med) var(--ease);
+}
+
+.sub-dl__tile[aria-pressed='true'] .sub-dl__tile-check {
+  transform: scale(1);
+}
+
+.sub-dl__tile-name {
+  display: -webkit-box;
+  width: 100%;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-tight);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* How much the channel suits this account (its rate, 0 to 1): a thin bar under the name. */
+.sub-dl__tile-rate {
+  position: relative;
+  width: 56%;
+  height: 3px;
+  margin-top: auto;
+  background-color: var(--surface-2);
+  border-radius: var(--r-round);
+}
+
+.sub-dl__tile-rate::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--rate) * 100%);
+  background-color: var(--accent);
+  border-radius: inherit;
+}
+
+/* ---- Launch ---- */
+
+.sub-dl__launch {
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--s-4) var(--s-6) var(--s-5);
+  border-top: 1px solid var(--surface-2);
+}
+
+.sub-dl__go {
+  min-width: 280px;
+}
+
+/* ---- Phone: the whole screen ---- */
+
+@media (max-width: 760px) {
+  .sub-dl__dialog {
+    width: 100vw;
+    height: 100dvh;
+    margin: 0;
+    border-radius: 0;
+  }
+
+  .sub-dl__top {
+    padding: var(--s-3) var(--s-4) var(--s-2);
+  }
+
+  .sub-dl__layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: var(--s-3);
+    padding: 0 var(--s-4) var(--s-3);
+  }
+
+  .sub-dl__recipe {
+    gap: var(--s-3);
+    max-height: 56dvh;
+    padding: var(--s-4);
+  }
+
+  .sub-dl__hero {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--s-3);
+  }
+
+  .sub-dl__total {
+    font-size: calc(var(--fs-display) * 1.3);
+    letter-spacing: -1px;
+  }
+
+  .sub-dl__settings-toggle {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    width: 100%;
+    min-height: var(--touch);
+    padding: 0 var(--s-3);
+    font-size: var(--fs-md);
+    font-weight: var(--fw-medium);
+    text-align: left;
+    background-color: var(--surface);
+    border-radius: var(--r-pill);
+  }
+
+  .sub-dl__settings-sum {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font-weight: var(--fw-regular);
+    color: var(--text-muted);
+    text-align: right;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sub-dl__fields,
+  .sub-dl__recipe .sub-dl__hint {
+    display: none;
+  }
+
+  .sub-dl__recipe--open .sub-dl__fields {
+    display: flex;
+  }
+
+  .sub-dl__chips {
+    flex-wrap: nowrap;
+    margin: 0 calc(var(--s-4) * -1);
+    padding: 0 var(--s-4);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .sub-dl__chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .sub-dl__search {
+    flex-basis: 100%;
+  }
+
+  .sub-dl__grid {
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  }
+
+  .sub-dl__launch {
+    padding: var(--s-3) var(--s-4) max(var(--s-4), env(safe-area-inset-bottom));
+  }
+
+  .sub-dl__go {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sub-dl__tile,
+  .sub-dl__tile .user-avatar,
+  .sub-dl__tile-check {
+    transition: none;
+  }
+}

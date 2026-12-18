@@ -1,0 +1,61 @@
+.watch {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 402px;
+  gap: 24px;
+  max-width: 1756px;
+  margin: 0 auto;
+}
+
+.watch__primary,
+.watch__secondary {
+  min-width: 0;
+}
+
+/* Narrow screens: one column, the video is edge to edge and the text keeps a gutter. */
+@media (max-width: 1000px) {
+  .watch {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .watch__primary .watch-info,
+  .watch__secondary {
+    padding: 0 16px;
+  }
+
+  /* One column in this order: the video, the channel and the info, the feed.
+     The primary column is flattened so each piece can be placed on its own. */
+  .watch__primary {
+    display: contents;
+  }
+
+  /* The video stays at the top while the page scrolls, above the feed cards (z-index 2). A sticky
+     box is a stacking context of its own, so the z-index goes on the wrapper; the backdrop of the
+     drag to the mini player sits below it (videoHandoff.ts). */
+  .watch__player {
+    order: 1;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+
+  /* The gap under the video: a band in the page colour, so the cards do not show through the
+     space below the stuck video. */
+  .watch__player::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    height: 16px;
+    background-color: var(--bg);
+  }
+
+  .watch-info {
+    order: 2;
+  }
+
+  .watch__secondary {
+    order: 3;
+  }
+}

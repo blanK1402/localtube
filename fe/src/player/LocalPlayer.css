@@ -1,0 +1,620 @@
+/* Frame of the local player. The video fills it and the controls sit over its bottom edge. */
+.local-player {
+  position: relative;
+  background-color: #000;
+  user-select: none;
+}
+
+.local-player__video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  cursor: pointer;
+  -webkit-touch-callout: none;
+  /* The brightness set by the drag on the left half in full screen; 1 leaves the picture as it is. */
+  filter: brightness(var(--player-brightness, 1));
+}
+
+/* A drag on the video belongs to the player, not to the browser: no page scroll and no
+   pull-to-refresh start from it. The frame eases back when a drag does not go far enough. */
+.local-player--swipeable {
+  transition: transform 200ms ease, opacity 200ms ease;
+  /* Dragged down, the video shrinks towards the mini player in the bottom right corner. */
+  transform-origin: bottom right;
+  /* The whole frame, controls included, takes the touch: the browser never starts a page scroll
+     in the middle of a drag, which would cancel the gesture and make the video jump. */
+  touch-action: none;
+}
+
+/* The box that holds the <video> takes no room of its own: the video lays out as if it were a
+   child of the player. */
+.local-player__slot {
+  display: contents;
+}
+
+.local-player--swipeable .local-player__video {
+  touch-action: none;
+}
+
+/* Feedback of the touch gestures: the total of a double tap ("+100 s") on the side that was
+   tapped, and "2x" at the top while the video plays at double speed. It lets the touches through. */
+.local-player__flash {
+  position: absolute;
+  top: 50%;
+  color: #fff;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* The feedback pills: an icon and a text. Each one pops in when it appears. */
+.local-player__flash-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px 6px 12px;
+  font-size: var(--fs-base);
+  font-weight: 600;
+  background-color: rgba(0, 0, 0, 0.55);
+  border-radius: 999px;
+  animation: local-player-flash-pop 260ms cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+}
+
+.local-player__flash--left {
+  left: 25%;
+}
+
+.local-player__flash--center {
+  left: 50%;
+}
+
+.local-player__flash--right {
+  left: 75%;
+}
+
+/* Double speed: a small pill at the top, so it does not cover the picture. */
+.local-player__flash--speed {
+  top: 14px;
+  transform: translateX(-50%);
+}
+
+.local-player__flash--speed .local-player__flash-label {
+  gap: 6px;
+  padding: 4px 12px 4px 10px;
+  font-size: var(--fs-md);
+  background-color: rgba(0, 0, 0, 0.5);
+}
+
+/* The arrow of a feedback pill moves while the finger holds the video (double speed) or
+   while the seek is on screen: forward for +10 s, back for -10 s. */
+.local-player__flash-icon {
+  flex-shrink: 0;
+  animation: local-player-flash-nudge 800ms ease-in-out infinite;
+}
+
+.local-player__flash-icon--back {
+  animation-name: local-player-flash-nudge-back;
+}
+
+@keyframes local-player-flash-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes local-player-flash-nudge {
+  0%,
+  100% {
+    transform: translateX(-2px);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translateX(2px);
+    opacity: 1;
+  }
+}
+
+@keyframes local-player-flash-nudge-back {
+  0%,
+  100% {
+    transform: translateX(2px);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translateX(-2px);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .local-player__flash-label,
+  .local-player__flash-icon {
+    animation: none;
+  }
+}
+
+/* Bottom bar over a dark gradient, as in YouTube: the progress bar on top, the buttons below. */
+.local-player__controls {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 32px 12px 8px;
+  color: #fff;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.75), transparent);
+  transition: opacity 200ms ease, visibility 0s;
+}
+
+/* Hidden, the bar also leaves the hit testing and the focus order (visibility), so no touch or key
+   reaches its sliders. The visibility change waits for the fade to end. */
+.local-player__controls--hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 200ms ease, visibility 0s linear 200ms;
+}
+
+/* For a moment after a tap showed the bar, it takes no pointer (LocalPlayer, TAP_GUARD_MS): the click
+   that the tap leaves behind falls through to the video instead of seeking on the progress bar. */
+.local-player__controls--guarded,
+.local-player__controls--guarded * {
+  pointer-events: none !important;
+}
+
+/* While the video is dragged to the mini player, which has no controls, they fade out. */
+.local-player--dragging .local-player__controls,
+.local-player--dragging .local-player__flash {
+  opacity: 0;
+  transition: opacity 120ms ease;
+  pointer-events: none;
+}
+
+.local-player__row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.local-player__button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  color: #fff;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+/* Only where a pointer can hover: on a touch screen the hover would stick after a tap. */
+@media (hover: hover) {
+  .local-player__button:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+  }
+}
+
+.local-player__button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.local-player__button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -2px;
+}
+
+/* Volume and time on the left, orientation and full screen on the right. */
+.local-player__start,
+.local-player__end {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.local-player__end {
+  margin-left: auto;
+}
+
+
+.local-player__volume {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.local-player__time {
+  margin-left: 8px;
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Sliders in the YouTube style: a thin bar, red up to the current value, and a thumb that
+   shows on hover. The progress bar shows its thumb only while the pointer is over the bar. */
+.local-player__range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  margin: 0;
+  background: linear-gradient(
+    to right,
+    var(--accent) var(--range-progress),
+    rgba(255, 255, 255, 0.35) var(--range-progress)
+  );
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.local-player__range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px;
+  height: 12px;
+  background: var(--accent);
+  border: 0;
+  border-radius: 50%;
+  opacity: 0;
+}
+
+.local-player__range::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  background: var(--accent);
+  border: 0;
+  border-radius: 50%;
+  opacity: 0;
+}
+
+.local-player__progress {
+  display: block;
+  width: 100%;
+  margin-bottom: 4px;
+}
+
+.local-player__progress:hover::-webkit-slider-thumb,
+.local-player__progress:focus-visible::-webkit-slider-thumb,
+.local-player__progress:active::-webkit-slider-thumb {
+  opacity: 1;
+}
+
+.local-player__progress:hover::-moz-range-thumb,
+.local-player__progress:focus-visible::-moz-range-thumb,
+.local-player__progress:active::-moz-range-thumb {
+  opacity: 1;
+}
+
+.local-player__volume-slider {
+  width: 80px;
+}
+
+/* Phones have no hover and little room: the volume slider is left out, the mute button stays. */
+@media (max-width: 600px) {
+  .local-player__volume-slider {
+    display: none;
+  }
+}
+
+/* Touch screens: the progress bar is a taller strip to aim at, with the track drawn in its
+   middle and a bigger handle that always shows, so the current position is easy to grab. The
+   play button sits centred under the bar. */
+@media (pointer: coarse) {
+  .local-player__progress {
+    height: 22px;
+    margin-bottom: 0;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 100% 4px;
+  }
+
+  .local-player__progress::-webkit-slider-runnable-track {
+    height: 22px;
+    background: transparent;
+  }
+
+  .local-player__progress::-webkit-slider-thumb {
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    opacity: 1;
+  }
+
+  .local-player__progress::-moz-range-track {
+    background: transparent;
+  }
+
+  .local-player__progress::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    opacity: 1;
+  }
+
+  .local-player__row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+  }
+
+  .local-player__row > .local-player__button:first-child {
+    grid-column: 2;
+    grid-row: 1;
+    width: 48px;
+    height: 48px;
+  }
+
+  .local-player__start {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
+  }
+
+  .local-player__end {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+    margin-left: 0;
+  }
+}
+
+/* The bottom-right corner (channel, subscribe, likes) is only part of the phone layout. */
+.local-player .local-player__corner {
+  display: none;
+}
+
+.local-player .local-player__channel,
+.local-player .local-player__subscribe {
+  display: none;
+}
+
+/* Phones (touch screens): the layout of YouTube's mobile player. The controls cover the whole
+   frame, but only their buttons take taps, so a tap anywhere else still reaches the video. The
+   time sits above the progress bar; like and dislike sit under it, with full screen on the right;
+   the play button is a big round button in the middle. Volume is left out: the phone has its own. */
+@media (pointer: coarse) {
+  .local-player__controls {
+    top: 0;
+    display: grid;
+    /* Two equal columns: the corner (left) and full screen (right) share the bottom row evenly. */
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-content: end;
+    row-gap: 8px;
+    padding: 0 14px 12px;
+    pointer-events: none;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.75) 0%, rgba(0, 0, 0, 0.4) 22%, transparent 42%);
+  }
+
+  .local-player__controls:not(.local-player__controls--hidden) button,
+  .local-player__controls:not(.local-player__controls--hidden) input,
+  .local-player__controls:not(.local-player__controls--hidden) .local-player__reactions {
+    pointer-events: auto;
+  }
+
+  .local-player__row,
+  .local-player__start,
+  .local-player__end {
+    display: contents;
+  }
+
+  .local-player__volume {
+    display: none;
+  }
+
+  .local-player__time {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
+    margin: 0 0 2px;
+    font-size: var(--fs-sm);
+  }
+
+  .local-player__progress {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  /* The group sits on its own row, with room between its buttons and the play button's column. */
+  .local-player .local-player__corner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    grid-column: 1;
+    grid-row: 3;
+    justify-self: start;
+    align-self: center;
+    min-width: 0;
+  }
+
+  .local-player .local-player__reactions {
+    display: inline-flex;
+    height: 34px;
+    background: none;
+  }
+
+  .local-player .local-player__reactions .reaction-pill__button {
+    padding: 0 8px;
+  }
+
+  .local-player .local-player__reactions .reaction-pill__divider {
+    display: none;
+  }
+
+  /* The pause button is centred on the frame, on the level of the bottom row. */
+  .local-player__row > .local-player__button:first-child {
+    position: absolute;
+    bottom: 14px;
+    /* Out of the grid, so the earlier phone rule's grid column does not move it off centre. */
+    grid-column: auto;
+    grid-row: auto;
+    left: 50%;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    background-color: transparent;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4));
+    transform: translateX(-50%);
+  }
+
+  .local-player__row > .local-player__button:first-child svg {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+/* Landscape phones: the channel avatar and the subscribe button join the like and dislike buttons
+   in the bottom corner. The three share one height and one row, and the corner stays in the left
+   half of the frame so it never reaches the pause button in the middle. */
+@media (pointer: coarse) and (orientation: landscape) {
+  .local-player__controls {
+    padding: 0 20px 14px;
+  }
+
+  /* Avatar, subscribe and like/dislike share one height (40px) and one gap, so none stands out. */
+  .local-player .local-player__corner {
+    gap: 10px;
+    max-width: calc(50% - 36px);
+  }
+
+  .local-player .local-player__corner > * {
+    flex-shrink: 0;
+  }
+
+  .local-player .local-player__channel {
+    display: inline-flex;
+    height: 40px;
+    border-radius: 50%;
+  }
+
+  /* Flex with the text centred on both axes: as a flex box, the label would otherwise sit at the top. */
+  .local-player .local-player__subscribe {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    padding: 0 12px;
+    font-size: var(--fs-md);
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  /* Subscribed: the quiet state is translucent too, not the grey surface. */
+  .local-player .local-player__subscribe {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .local-player .local-player__subscribe.subscribe-button--on {
+    color: #fff;
+    background-color: rgba(0, 0, 0, 0.3);
+  }
+
+  /* A phone has no hover: after a tap the hover state sticks, and any tint there (the shared grey
+     or a white veil) reads as grey on the glass. So the hover paints nothing here. */
+  .local-player .local-player__reactions .reaction-pill__button:hover {
+    background-color: transparent;
+  }
+
+  .local-player .local-player__subscribe.subscribe-button--on:hover {
+    background-color: rgba(0, 0, 0, 0.3);
+  }
+
+  .local-player__end .local-player__button {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* The track menu of a downloaded video opens above the bottom controls. */
+.local-player__tracks .track-menu__panel {
+  top: auto;
+  bottom: 100%;
+  margin: 0 0 8px;
+}
+
+/* Phones: the audio and subtitle button sits on the bottom row, beside full screen (the row
+   holds the corner on the left and these two on the right). Its menu opens above the row. */
+@media (pointer: coarse) {
+  .local-player__end {
+    display: flex;
+    grid-column: 2;
+    grid-row: 3;
+    justify-self: end;
+    align-items: center;
+    gap: 4px;
+    margin-left: 0;
+  }
+}
+
+/* The frame of the local player: a 16:9 box on the watch page; the Shorts page sets the 9:16 one. */
+.local-player-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background-color: #000;
+  border-radius: 12px;
+}
+
+.local-player-frame--short {
+  width: min(100%, calc(80vh * 9 / 16));
+  margin: 0 auto;
+  aspect-ratio: 9 / 16;
+}
+
+@media (max-width: 1000px) {
+  .local-player-frame {
+    border-radius: 0;
+  }
+}
+
+/* Over the picture: only the two icons, with no pill, divider or count; a soft shadow keeps
+   them readable. A pressed button takes the accent colour. */
+.local-player .local-player__reactions {
+  height: 40px;
+  background: none;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.7));
+}
+
+.local-player .local-player__reactions .reaction-pill__button {
+  padding: 0 10px;
+  /* No grey flash on tap: mobile browsers paint a highlight over the tapped element. */
+  -webkit-tap-highlight-color: transparent;
+}
+
+.local-player .local-player__reactions .reaction-pill__button:not([aria-pressed='true']) {
+  color: #fff;
+}
+
+.local-player .local-player__reactions .reaction-pill__count,
+.local-player .local-player__reactions .reaction-pill__divider {
+  display: none;
+}
+
+.local-player .local-player__reactions .reaction-pill__button:hover {
+  background-color: transparent;
+}
+
+/* Subtitles: always white with a black edge, whatever the file says. The edge is a ring of shadows
+   (`::cue` takes no stroke), and the box behind the text is gone. */
+video::cue {
+  color: #fff;
+  background-color: transparent;
+  font-family: inherit;
+  font-weight: 600;
+  text-shadow:
+    -1.5px -1.5px 0 #000,
+    1.5px -1.5px 0 #000,
+    -1.5px 1.5px 0 #000,
+    1.5px 1.5px 0 #000,
+    0 -2px 0 #000,
+    0 2px 0 #000,
+    -2px 0 0 #000,
+    2px 0 0 #000,
+    0 0 4px #000;
+}

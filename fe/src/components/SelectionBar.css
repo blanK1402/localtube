@@ -1,0 +1,42 @@
+/* The bar of the select mode: fixed at the foot of the window, whatever the length of the page, and above the
+   phone's bottom bar. */
+
+.selection-bar {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  z-index: 40;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  padding: 10px 14px;
+  background-color: var(--surface-2);
+  border-radius: var(--r-feature);
+  box-shadow: var(--shadow-pop);
+  transform: translateX(-50%);
+}
+
+.selection-bar__spacer {
+  height: 72px;
+}
+
+.selection-bar__count {
+  font-variant-numeric: tabular-nums;
+  margin-right: var(--s-2);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 1000px) {
+  .selection-bar {
+    bottom: calc(var(--bottom-bar-height, 60px) + 12px);
+  }
+
+  .selection-bar__spacer {
+    height: 128px;
+  }
+}

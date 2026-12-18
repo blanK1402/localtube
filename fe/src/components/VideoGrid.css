@@ -1,0 +1,80 @@
+/* Videos as the app's own cards in a grid. Long videos and Shorts are separate blocks, each with its
+   own grid. A chosen card gets the accent ring; the box and the badges sit over the corner of the picture. */
+
+.video-grid__section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.video-grid__section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-lg);
+  font-weight: 700;
+}
+
+.video-grid__section-count {
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.video-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 40px 16px;
+  align-items: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.video-grid--short {
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+}
+
+.video-grid__item {
+  position: relative;
+  min-width: 0;
+}
+
+.video-grid__item--clickable {
+  cursor: pointer;
+}
+
+.video-grid__item--dimmed {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.video-grid__item--selected .video-card__thumbnail {
+  box-shadow: 0 0 0 3px var(--accent);
+}
+
+.video-grid__corner {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.video-grid__badge {
+  padding: 0 8px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 24px;
+  color: var(--on-scrim);
+  background-color: var(--scrim-strong);
+  border-radius: 6px;
+}
+
+.video-grid__footer {
+  margin-top: 8px;
+  padding: 0 4px;
+  font-size: var(--fs-sm);
+}

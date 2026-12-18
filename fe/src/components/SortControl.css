@@ -1,0 +1,64 @@
+/* Order of a list, as the tabs of a page: the fields in a row, the one being sorted by is underlined
+   in the accent colour and carries an arrow that turns when the direction flips. */
+
+.sort-control {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+.sort-control__item {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: var(--fs-md);
+  font-weight: 500;
+  color: var(--text-muted);
+  white-space: nowrap;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  transition: color var(--t-med) var(--ease);
+}
+
+.sort-control__item--after {
+  margin-left: 4px;
+}
+
+.sort-control__item:hover {
+  color: var(--text);
+}
+
+/* The active field keeps the same weight as the others (a bolder one is wider and would shift the
+   row); it is marked by colour and by the underline only. */
+.sort-control__item--active,
+.sort-control__item--active:hover {
+  color: var(--text);
+  box-shadow: inset 0 -2px 0 var(--accent-ink);
+}
+
+/* The arrow takes its room on every tab, shown only on the active one, so nothing moves. */
+.sort-control__arrow {
+  flex-shrink: 0;
+  margin-left: 6px;
+  color: var(--accent-ink);
+  transition: transform 0.2s ease;
+}
+
+.sort-control__item:not(.sort-control__item--active) .sort-control__arrow {
+  visibility: hidden;
+}
+
+/* Descending points down (the icon's own direction); ascending turns it to point up. */
+.sort-control__arrow--asc {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sort-control__arrow {
+    transition: none;
+  }
+}

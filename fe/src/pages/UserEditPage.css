@@ -1,0 +1,331 @@
+/* Account page of an administrator: one tab bar, then the chosen tab at full width.
+   Flexbox only. */
+
+/* A bar with the account (picture, name, state, save), then three cards across the width, then the
+   danger strip. Nothing is capped in width: the cards share the row. */
+.user-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.user-edit__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 20px;
+  padding: 16px 20px;
+  background-color: var(--surface);
+  border-radius: var(--r-feature);
+}
+
+.user-edit__bar-main {
+  display: flex;
+  flex: 1 1 280px;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.user-edit__bar-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: var(--fs-h2);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.user-edit__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.user-edit__chip {
+  padding: 2px 10px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-muted);
+  background-color: var(--surface-2);
+  border-radius: 999px;
+}
+
+.user-edit__chip--accent {
+  color: var(--on-accent);
+  background-color: var(--accent);
+}
+
+/* The two cards: profile and access. The form is not a box of its own: its cards are cells here. */
+.user-edit__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: stretch;
+}
+
+.user-edit__account {
+  display: contents;
+}
+
+@media (max-width: 700px) {
+  .user-edit__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Account form: groups of fields separated by a line. */
+
+.user-edit__form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.user-edit__field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.user-edit__label {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.user-edit__hint {
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+.user-edit__role {
+  align-self: flex-start;
+}
+
+/* Picture: one row, the picture, the address field taking the room left, and the picker button on the right. */
+
+.user-edit .avatar-field__current {
+  gap: 16px;
+}
+
+.user-edit .avatar-field__inputs {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.user-edit .avatar-field__inputs .text-input {
+  flex: 1 1 180px;
+  width: auto;
+  min-width: 0;
+}
+
+.user-edit .avatar-field__pick {
+  flex-shrink: 0;
+  height: 40px;
+  padding: 0 16px;
+  font-size: var(--fs-md);
+  font-weight: 500;
+  color: var(--text);
+  background-color: var(--surface-2);
+  border-radius: var(--r-pill);
+}
+
+.user-edit .avatar-field__pick:hover {
+  background-color: var(--surface-3);
+}
+
+/* The footer of the form: the one save button, on the right, under a line; messages on the left. */
+.user-edit__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-top: 4px;
+}
+
+.user-edit__footer > :first-child:not(button) {
+  margin-right: auto;
+}
+
+
+/* Outlined rather than filled: the action is there, without a red block shouting at the page. */
+.user-edit__danger-button {
+  flex-shrink: 0;
+  height: 36px;
+  padding: 0 16px;
+  font: inherit;
+  font-size: var(--fs-md);
+  font-weight: 500;
+  color: var(--danger);
+  background: none;
+  border: 1px solid color-mix(in srgb, var(--danger) 55%, transparent);
+  border-radius: var(--r-pill);
+  cursor: pointer;
+  transition: background-color var(--t-med) var(--ease);
+}
+
+.user-edit__danger-button:hover {
+  background-color: color-mix(in srgb, var(--danger) 12%, transparent);
+}
+
+.user-edit__danger-button:focus-visible {
+  outline: 2px solid var(--danger);
+  outline-offset: 2px;
+}
+
+/* Activity: the tab bar, then the panel of the chosen list. */
+
+.user-edit__tabpanel {
+  min-width: 0;
+}
+
+/* Activity panels: the same surface as the settings sections. */
+
+.user-edit__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding: 20px 24px;
+  background-color: var(--surface);
+  border: 1px solid transparent;
+  border-radius: 14px;
+}
+
+.user-edit__panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 36px;
+}
+
+.user-edit__panel-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: var(--fs-base);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.user-edit__count {
+  padding: 1px 8px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-muted);
+  background-color: var(--surface-2);
+  border-radius: 999px;
+}
+
+.user-edit__rows {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Channel names in the subscriptions list turn blue on hover instead of underlining. */
+.user-edit__rows .channel-row__name:hover {
+  color: var(--accent-ink);
+  text-decoration: none;
+}
+
+@media (max-width: 600px) {
+  .user-edit__panel {
+    padding: 16px;
+  }
+}
+
+/* Danger: a thin strip under the cards, the text on the left and the one action on the right. */
+.user-edit__danger {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 14px 20px;
+  background-color: var(--surface);
+  border-left: 3px solid color-mix(in srgb, var(--danger) 55%, transparent);
+  border-radius: var(--r-feature);
+}
+
+.user-edit__danger-text {
+  display: flex;
+  flex: 1 1 260px;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.user-edit__danger-title {
+  margin: 0;
+  font-size: var(--fs-md);
+  font-weight: 600;
+}
+
+.user-edit__danger-help {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+/* Block card: the state of a block that is on, the choices of days, and when it would end. */
+.user-block__state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  color: var(--danger);
+  background-color: color-mix(in srgb, var(--danger) 10%, transparent);
+  border-radius: var(--r-pill);
+}
+
+.user-block__state-text {
+  display: flex;
+  flex: 1 1 160px;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  color: var(--text);
+  font-size: var(--fs-md);
+}
+
+.user-block__state-text span {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.user-block__choices {
+  flex-wrap: wrap;
+}
+
+.user-block__preview {
+  margin: 0;
+  font-size: var(--fs-md);
+  font-weight: 500;
+}
+
+.user-edit__panel > .user-edit__form {
+  flex: 1;
+}
+
+.user-edit__panel .user-edit__footer {
+  margin-top: auto;
+}

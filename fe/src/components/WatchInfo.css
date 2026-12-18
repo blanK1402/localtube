@@ -1,0 +1,149 @@
+.watch-info {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.watch-info__title {
+  order: -1;
+  font-size: var(--fs-xl);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* Narrow screens: the channel first, then the title, then the likes and the subscribe button.
+   The bar is flattened so its three pieces can be placed one by one. */
+@media (max-width: 1000px) {
+  .watch-info__bar {
+    display: contents;
+  }
+
+  .watch-info__channel {
+    order: 1;
+  }
+
+  .watch-info__title {
+    order: 2;
+  }
+
+  .watch-info__actions {
+    order: 3;
+  }
+
+  .watch-description {
+    order: 4;
+  }
+}
+
+.watch-info__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.watch-info__channel {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.watch-info__channel-name {
+  overflow: hidden;
+  font-size: var(--fs-body);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.watch-info__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.watch-info__subscribe {
+  margin-left: 8px;
+}
+
+
+/* Description box, generic for every video. */
+.watch-description {
+  padding: 12px;
+  font-size: var(--fs-md);
+  background-color: var(--surface-2);
+  border-radius: var(--r-thumb);
+}
+
+.watch-description__meta {
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.watch-description__text {
+  display: -webkit-box;
+  overflow: hidden;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+.watch-description__text--expanded {
+  display: block;
+}
+
+.watch-description__footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.watch-description__toggle {
+  padding: 0;
+  color: var(--text);
+}
+
+/* Tags of the video, under the description. They wrap on narrow screens. */
+.watch-info__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.watch-info__tags--collapsed {
+  height: 26px;
+  overflow: hidden;
+}
+
+.watch-info__tags-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.watch-info__tags-toggle {
+  margin-top: 6px;
+  padding: 0;
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.watch-info__tag {
+  padding: 4px 10px;
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+  color: var(--text-muted);
+  background-color: var(--surface-3);
+  border-radius: var(--r-round);
+}

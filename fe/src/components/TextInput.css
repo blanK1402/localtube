@@ -1,0 +1,25 @@
+.text-input {
+  height: 40px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: var(--fs-md);
+  color: var(--text);
+  background-color: var(--surface-2);
+  border: 1px solid transparent;
+  border-radius: 10px;
+}
+
+.text-input:focus {
+  border-color: var(--accent-ink);
+}
+
+.text-input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+/* Inputs under 16px make iOS zoom into the page when they are focused. */
+@media (max-width: 600px) {
+  .text-input {
+    font-size: var(--fs-base);
+  }
+}

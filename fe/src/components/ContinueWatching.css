@@ -1,0 +1,23 @@
+.continue-watching {
+  margin-bottom: 40px;
+}
+
+.continue-watching__title {
+  margin-bottom: 16px;
+  font-size: var(--fs-lg);
+  font-weight: 700;
+}
+
+.continue-watching__row {
+  display: flex;
+  gap: 16px;
+  margin: 0;
+  padding: 0 0 8px;
+  overflow-x: auto;
+  list-style: none;
+}
+
+.continue-watching__item {
+  flex: 0 0 auto;
+  min-width: 0;
+}

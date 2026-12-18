@@ -1,0 +1,41 @@
+.video-section {
+  margin-bottom: var(--section-gap);
+}
+
+.video-section--empty {
+  margin-bottom: 0;
+}
+
+.video-section__title {
+  margin-bottom: var(--s-4);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-bold);
+}
+
+.video-section__grid {
+  display: grid;
+  gap: var(--s-10) var(--s-4);
+}
+
+/* Long videos: 4 columns on a wide window, then 3, 2 and 1. useLongColumns (useMediaQuery.ts) has the same steps. */
+.video-section__grid--long {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width: 1400px) {
+  .video-section__grid--long {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1000px) {
+  .video-section__grid--long {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .video-section__grid--long {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,91 @@
+.settings-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 24px;
+  background-color: var(--surface);
+  border: 1px solid transparent;
+  border-radius: 14px;
+}
+
+.settings-section__head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.settings-section__title {
+  font-size: var(--fs-base);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.settings-section__description {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.settings-section__body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.setting-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.setting-field__label {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.setting-field__control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* The input takes the room left by its buttons; the buttons keep their size. */
+.setting-field__control > .text-input,
+.setting-field__control > .setting-field__input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* A dropdown takes the room left by its button, like an input does. */
+.setting-field__select {
+  flex: 1;
+  min-width: 0;
+}
+
+/* The unit after a number field: MB/s. */
+.setting-field__unit {
+  flex-shrink: 0;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.setting-field__hint {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+.setting-field__message {
+  font-size: var(--fs-sm);
+}
+
+/* Number fields are typed in, not stepped: the browser's up and down arrows are hidden. */
+.setting-field__input[type='number'] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.setting-field__input[type='number']::-webkit-inner-spin-button,
+.setting-field__input[type='number']::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}

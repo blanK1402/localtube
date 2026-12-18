@@ -1,0 +1,72 @@
+/* Picture of an account inside a form: the current picture, then the address and the button that chooses one. */
+.avatar-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.avatar-field__current {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar-field__inputs {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.avatar-field__inputs .text-input {
+  width: 100%;
+}
+
+/* Opened by the "Choose a picture" button; the input itself is not shown. */
+.avatar-field__file {
+  display: none;
+}
+
+.avatar-field__preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 12px;
+  background-color: var(--surface-2);
+  border-radius: var(--r-pill);
+}
+
+.avatar-field__preview-text {
+  min-width: 0;
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.avatar-field__preview-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.avatar-field__pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--accent-ink);
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.avatar-field__pick:hover {
+  background-color: var(--surface-3);
+}

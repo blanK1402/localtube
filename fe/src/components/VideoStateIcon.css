@@ -1,0 +1,73 @@
+/* The state of a video as a round icon over its picture, top left of a card. */
+.video-state {
+  position: absolute;
+  top: var(--s-2);
+  left: var(--s-2);
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  color: var(--on-scrim);
+  background-color: var(--scrim-strong);
+  border-radius: var(--r-round);
+}
+
+.video-state--ready {
+  color: var(--accent);
+}
+
+.video-state--downloading {
+  color: var(--accent);
+}
+
+.video-state__ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.video-state__track,
+.video-state__arc {
+  fill: none;
+  stroke-width: 2.5;
+}
+
+.video-state__track {
+  stroke: rgb(255 255 255 / 0.25);
+}
+
+.video-state__arc {
+  stroke: var(--accent);
+  stroke-linecap: round;
+  transition: stroke-dashoffset var(--t-med) var(--ease);
+}
+
+/* Size not known yet: a quarter of the ring turns. */
+.video-state__ring--unknown {
+  animation: video-state-spin 1s linear infinite;
+}
+
+.video-state--failed {
+  color: var(--danger);
+}
+
+.video-state--online {
+  opacity: 0.85;
+}
+
+@keyframes video-state-spin {
+  from {
+    transform: rotate(-90deg);
+  }
+  to {
+    transform: rotate(270deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .video-state__ring--unknown {
+    animation: none;
+  }
+}

@@ -1,0 +1,62 @@
+/* The list: the filter row, then the cards, with room between them. */
+.managed-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* The filters row. It wraps on a narrow screen. */
+.managed-list__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.managed-list__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* The select button, at the right of the filters in the bar. */
+.managed-list__selection {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+}
+
+.managed-list__reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 40px;
+  padding: 0 10px;
+  font: inherit;
+  font-size: var(--fs-sm);
+  color: var(--accent-ink);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--r-pill);
+}
+
+.managed-list__reset:hover {
+  background-color: var(--surface-3);
+}
+
+.managed-list__panel {
+  transition: opacity var(--t-med) var(--ease);
+}
+
+.managed-list__panel--loading {
+  opacity: 0.55;
+}
+
+/* The cards of a row stretch to the row's height. Cards with a longer title would otherwise leave a
+   hole under the shorter ones. Only here: the grids of the other pages keep their alignment. */
+.managed-list .video-grid {
+  align-items: stretch;
+}

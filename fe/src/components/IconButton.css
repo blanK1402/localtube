@@ -1,0 +1,57 @@
+/* Icon-only buttons. Only the icon changes color on hover. */
+
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  color: var(--text-muted);
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.icon-button--sm {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+}
+
+.icon-button:hover {
+  color: var(--text);
+  background-color: var(--surface-2);
+}
+
+.icon-button--danger:hover {
+  color: var(--danger);
+}
+
+/* Touch screens: the icon buttons grow to the 44px that a finger needs. */
+@media (pointer: coarse) {
+  .icon-button,
+  .icon-button--sm {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+.icon-button--loading,
+.icon-button--loading:hover {
+  cursor: progress;
+  color: var(--text-muted);
+  background: none;
+}
+
+.icon-button:disabled:not(.icon-button--loading) {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.icon-button:disabled:not(.icon-button--loading):hover {
+  color: var(--text-muted);
+  background: none;
+}

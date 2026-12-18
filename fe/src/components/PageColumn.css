@@ -1,0 +1,6 @@
+/* Every page takes the full width of the content area, as the home feed does. */
+.page-column {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}

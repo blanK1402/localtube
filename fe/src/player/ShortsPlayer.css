@@ -1,0 +1,366 @@
+.shorts-player .local-player-frame--short,
+.shorts-player .not-downloaded {
+  height: 100%;
+  width: min(100%, calc(80vh * 9 / 16));
+  margin: 0 auto;
+  aspect-ratio: 9 / 16;
+}
+
+.shorts-player {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(100vh - 96px);
+  min-height: 480px;
+  /* The whole Short is a gesture surface: the browser must not take a vertical drag to scroll
+     the page, or the swipe to the next Short never gets its pointer release. */
+  touch-action: none;
+}
+
+/* The Shorts are a vertical wheel. Three slots: the one before above, the one on screen in the
+   centre, the one after below. Each slot is the size of the player. The wheel itself follows the
+   finger while it drags, and the turn is an animation of the wheel and the slots (ShortsPlayer.tsx).
+   The neighbours wait off screen at rest. The player clips them, so nothing shows over the page. */
+.shorts-player {
+  position: relative;
+  overflow: hidden;
+}
+
+.shorts-player__wheel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+
+.shorts-player__slot {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: 50% 50%;
+}
+
+/* Resting places: the current Short in the centre, the neighbours off screen, above and below. */
+.shorts-player__slot--current {
+  z-index: 2;
+}
+
+/* The neighbours sit fully visible just outside the player, so a drag reveals them whole. */
+.shorts-player__slot--above {
+  z-index: 1;
+  transform: translateY(-100%);
+}
+
+.shorts-player__slot--below {
+  z-index: 1;
+  transform: translateY(100%);
+}
+
+
+/* The video, with the buttons and the progress bar laid over it. */
+.shorts-player__frame {
+  position: relative;
+  height: 100%;
+}
+
+.shorts-player__status {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  padding: 8px 16px;
+  font-size: var(--fs-md);
+  font-weight: 500;
+  color: var(--on-scrim);
+  white-space: nowrap;
+  background-color: var(--scrim);
+  border-radius: 999px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* Like and dislike, stacked on the right edge of the video, as in YouTube's Shorts. The icons
+   sit on the picture with a soft shadow, without a background. */
+.shorts-player__reactions {
+  position: absolute;
+  right: 12px;
+  bottom: 160px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.shorts-player__reaction {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 4px;
+  color: var(--on-scrim);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.7));
+  transition: transform 140ms ease, color 180ms ease;
+}
+
+.shorts-player__reaction:hover {
+  transform: scale(1.08);
+}
+
+/* The like count under the thumb, as in YouTube's Shorts. */
+.shorts-player__reaction-count {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--on-scrim);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+}
+
+/* Pressed: the icon takes its colour and bounces once. The bounce runs each time the button is
+   switched on, because the animation starts when the attribute changes to true. */
+.shorts-player__reaction[aria-pressed='true'] {
+  color: var(--fs-accent);
+}
+
+.shorts-player__reaction[aria-pressed='true'] svg {
+  animation: shorts-reaction-bounce 420ms cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+
+.shorts-player__reaction:active {
+  transform: scale(0.85);
+}
+
+@keyframes shorts-reaction-bounce {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.35);
+  }
+  65% {
+    transform: scale(0.92);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shorts-player__reaction,
+  .shorts-player__reaction[aria-pressed='true'] svg {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* The bar sits over the bottom edge of the video; its thumb shows only when the pointer is on it. */
+.local-player__short-progress {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  margin: 0;
+}
+
+/* Centre icon of a Short after a tap: it pops in, holds, and fades out. */
+.local-player__short-feedback {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 76px;
+  height: 76px;
+  margin: -38px 0 0 -38px;
+  color: var(--on-scrim);
+  background-color: var(--scrim);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: short-feedback 700ms ease-out forwards;
+}
+
+@keyframes short-feedback {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  15% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Phones: the Short covers the whole screen from the top edge down to the bottom bar (see
+   Sidebar.css and --bottom-bar-height in App.css). It is fixed to the viewport, so no page padding or flow can leave a band at the
+   top or bottom. The video covers it: most phones are taller than 9:16, so only the sides of the
+   Short are cropped. */
+@media (max-width: 1000px) {
+  .shorts-player {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: var(--bottom-bar-height);
+    left: 0;
+    height: auto;
+    min-height: 0;
+  }
+
+  .shorts-player__frame {
+    width: 100%;
+    height: 100%;
+  }
+
+  .shorts-player .local-player-frame--short,
+  .shorts-player .not-downloaded,
+  .shorts-player .local-player__video {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+    object-fit: cover;
+  }
+
+  /* Subscribe, as a quiet translucent pill. Not subscribed: a tint of the accent. Subscribed: a faint grey. */
+  .shorts-player .shorts-player__subscribe {
+    height: 28px;
+    padding: 0 12px;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--on-scrim);
+    background-color: color-mix(in srgb, var(--accent) 28%, transparent);
+    border-radius: 14px;
+  }
+
+  .shorts-player .shorts-player__subscribe:hover {
+    background-color: color-mix(in srgb, var(--accent) 42%, transparent);
+  }
+
+  .shorts-player .shorts-player__subscribe.subscribe-button--on,
+  .shorts-player .shorts-player__subscribe.subscribe-button--on:hover {
+    color: var(--on-scrim);
+    background-color: rgb(255 255 255 / 0.12);
+  }
+
+  /* Like and dislike sit higher on the right, above the channel line, as in the reference. */
+  .shorts-player__reactions {
+    bottom: 250px;
+  }
+
+  /* Channel and title stack above the progress bar, with the title on one line. */
+  .shorts-player .shorts-player__info {
+    gap: 10px;
+    padding-bottom: 24px;
+  }
+
+  .shorts-player .shorts-player__title {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  /* The progress bar is a thin white line flush with the bottom edge. Its touch area is taller
+     than the line, but the line is all that shows: no thumb. */
+  .shorts-player .local-player__short-progress {
+    height: 12px;
+    background: linear-gradient(
+        to right,
+        var(--accent) var(--range-progress),
+        rgb(255 255 255 / 0.35) var(--range-progress)
+      )
+      no-repeat center bottom / 100% 3px;
+  }
+
+  .shorts-player .local-player__short-progress::-webkit-slider-runnable-track {
+    height: 12px;
+    background: transparent;
+  }
+
+  /* No marker at all, in any state: pressing the bar used to pop the thumb above the line. */
+  .shorts-player .local-player__short-progress::-webkit-slider-thumb,
+  .shorts-player .local-player__short-progress:hover::-webkit-slider-thumb,
+  .shorts-player .local-player__short-progress:active::-webkit-slider-thumb,
+  .shorts-player .local-player__short-progress:focus-visible::-webkit-slider-thumb {
+    width: 0;
+    height: 0;
+    margin-top: 0;
+    opacity: 0;
+  }
+
+  .shorts-player .local-player__short-progress::-moz-range-thumb,
+  .shorts-player .local-player__short-progress:hover::-moz-range-thumb,
+  .shorts-player .local-player__short-progress:active::-moz-range-thumb,
+  .shorts-player .local-player__short-progress:focus-visible::-moz-range-thumb {
+    width: 0;
+    height: 0;
+    opacity: 0;
+  }
+}
+
+/* Channel, subscribe button and title at the bottom edge, just above the progress bar. A dark
+   gradient keeps the text readable on any frame. The gradient spans the whole width; the right
+   padding keeps the text clear of the reactions. */
+.shorts-player__info {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 56px 84px 22px 12px;
+  color: var(--on-scrim);
+  background: linear-gradient(to top, var(--scrim), transparent);
+  pointer-events: none;
+}
+
+.shorts-player__info a,
+.shorts-player__info button {
+  pointer-events: auto;
+}
+
+.shorts-player__channel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.shorts-player__channel-name {
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shorts-player__subscribe {
+  margin-left: 2px;
+}
+
+.shorts-player__title {
+  display: -webkit-box;
+  margin: 0;
+  font-size: var(--fs-md);
+  line-height: 1.4;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}

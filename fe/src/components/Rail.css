@@ -1,0 +1,69 @@
+/* A horizontal row without a scrollbar. The arrows are for the pointer; on touch the finger slides it. */
+.rail {
+  position: relative;
+  min-width: 0;
+}
+
+.rail__track {
+  display: flex;
+  gap: var(--s-3);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.rail__track::-webkit-scrollbar {
+  display: none;
+}
+
+.rail__item {
+  flex: 0 0 var(--rail-item, auto);
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.rail__edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: none;
+  align-items: center;
+  width: 72px;
+  pointer-events: none;
+}
+
+.rail__edge--start {
+  left: 0;
+  justify-content: flex-start;
+  background: linear-gradient(to right, var(--bg) 35%, transparent);
+}
+
+.rail__edge--end {
+  right: 0;
+  justify-content: flex-end;
+  background: linear-gradient(to left, var(--bg) 35%, transparent);
+}
+
+.rail__arrow {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  color: var(--text);
+  background-color: var(--surface-2);
+  border-radius: var(--r-round);
+  box-shadow: var(--shadow-pop);
+  pointer-events: auto;
+}
+
+.rail__arrow:hover {
+  background-color: var(--surface-3);
+}
+
+/* Only where there is a pointer, and only while it is on the row. */
+@media (hover: hover) and (pointer: fine) {
+  .rail:hover .rail__edge,
+  .rail:focus-within .rail__edge {
+    display: flex;
+  }
+}

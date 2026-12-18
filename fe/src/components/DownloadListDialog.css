@@ -1,0 +1,143 @@
+/* Dialog to create or edit a download list: the modal base sets the look; this sets the layout of
+   its name, its filters and its channels. Flexbox only. */
+
+.list-dialog {
+  width: min(780px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  /* The selects' menus open below their trigger, inside the dialog's scrolling body. */
+  overflow: visible;
+}
+
+.list-dialog__body {
+  max-height: calc(100vh - 48px);
+}
+
+.list-dialog__name {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.list-dialog__hint {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+.list-dialog__hint--error {
+  color: var(--danger);
+}
+
+.list-dialog__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+/* The name field takes the room left; the order button keeps its own width. */
+.list-dialog__filters > :first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.list-dialog__filters > :not(:first-child) {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.list-dialog__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.list-dialog__count {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The channels scroll inside the dialog, which keeps the footer in view. */
+.list-dialog__channels {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 160px;
+  max-height: 46vh;
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid transparent;
+  border-radius: var(--r-pill);
+}
+
+.list-dialog__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: var(--r-xs);
+  cursor: pointer;
+}
+
+.list-dialog__row:hover {
+  background-color: var(--surface-3);
+}
+
+.list-dialog__row--on {
+  background-color: var(--surface-2);
+}
+
+.list-dialog__name-of-channel {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--fs-md);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.list-dialog__tags {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.list-dialog__tag {
+  padding: 1px 8px;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.list-dialog__mark {
+  flex: 0 0 auto;
+  color: var(--accent-ink);
+}
+
+.list-dialog__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--surface-2);
+}
+
+.list-dialog__spacer {
+  flex: 1 1 auto;
+}
+
+@media (max-width: 600px) {
+  .list-dialog__tags {
+    display: none;
+  }
+}

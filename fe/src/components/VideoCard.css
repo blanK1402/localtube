@@ -1,0 +1,189 @@
+/* Card of a video: 16:9 picture (duration, watched bar, hover actions), title in two lines, channel,
+   views, and the download state as a dot with its text. */
+
+.video-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.video-card__thumbnail {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  background-color: var(--surface-2);
+  border: 0;
+  border-radius: var(--r-thumb);
+  cursor: pointer;
+}
+
+/* Shorts are vertical: narrower card and a 9:16 thumbnail. */
+.video-card--short {
+  width: min(100%, 240px);
+}
+
+.video-card--short .video-card__thumbnail {
+  aspect-ratio: 9 / 16;
+}
+
+/* The title of a Short: one line over the bottom of the picture, on a dark fade so it reads on any
+   frame. Text past the width of the card is cut with an ellipsis. */
+.video-card__short-title {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: var(--s-6) var(--s-3) var(--s-3);
+  overflow: hidden;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-tight);
+  color: var(--on-scrim);
+  text-align: left;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  background: linear-gradient(to top, var(--scrim-strong), transparent);
+  pointer-events: none;
+}
+
+.video-card__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--t-med) var(--ease);
+}
+
+.video-card__thumbnail:hover .video-card__image {
+  transform: scale(1.02);
+}
+
+/* Watch progress: a line along the bottom edge on a faint track, as far as the account watched. */
+.video-card__progress {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 4px;
+  background-color: rgb(255 255 255 / 0.35);
+}
+
+.video-card__progress-bar {
+  display: block;
+  height: 100%;
+  background-color: var(--accent);
+}
+
+.video-card__duration {
+  position: absolute;
+  right: var(--s-2);
+  bottom: var(--s-2);
+  padding: 1px 6px;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+  line-height: 18px;
+  color: var(--on-scrim);
+  background-color: var(--scrim-strong);
+  border-radius: 4px;
+}
+
+.video-card__body {
+  display: flex;
+  gap: var(--s-3);
+}
+
+.video-card__body > .video-download__trigger {
+  margin-left: auto;
+}
+
+.video-card__info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* Two lines: a long title is cut with an ellipsis. */
+.video-card__title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  width: 100%;
+  overflow: hidden;
+  padding: 0;
+  font: inherit;
+  font-size: var(--fs-body);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-tight);
+  color: var(--text);
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.video-card__channel,
+.video-card__meta {
+  display: block;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
+  color: var(--text-muted);
+}
+
+.video-card__channel:hover {
+  color: var(--text);
+}
+
+/* Delete: a round button over the top-right corner of the picture. It shows when the pointer is on the
+   card or the keyboard is inside it, and always on touch screens. */
+.video-card__actions {
+  position: absolute;
+  top: var(--s-2);
+  right: var(--s-2);
+  z-index: 2;
+  display: flex;
+  gap: var(--s-2);
+}
+
+.video-card__delete {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: var(--on-scrim);
+  background-color: var(--scrim-strong);
+  border: 0;
+  border-radius: var(--r-round);
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity var(--t-fast) var(--ease);
+}
+
+.video-card:hover .video-card__delete,
+.video-card:focus-within .video-card__delete,
+.video-card__delete:focus-visible {
+  opacity: 1;
+}
+
+.video-card__delete:hover:not(:disabled) {
+  color: var(--on-danger);
+  background-color: var(--danger);
+}
+
+.video-card__delete:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+@media (pointer: coarse) {
+  .video-card__delete {
+    opacity: 1;
+    width: var(--touch);
+    height: var(--touch);
+  }
+}

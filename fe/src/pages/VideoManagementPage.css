@@ -1,0 +1,6 @@
+/* Laid out like the downloads page: the header, the notices, then the tabs and the list. */
+.management-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}

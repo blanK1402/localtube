@@ -1,0 +1,6 @@
+/* Avatar of a channel, a link to the channel. Its size comes from the UserAvatar. */
+.channel-avatar {
+  display: inline-flex;
+  flex-shrink: 0;
+  border-radius: 50%;
+}

@@ -1,0 +1,90 @@
+.pref-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.pref-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 60px;
+  padding: 10px 0;
+}
+
+.pref-row + .pref-row {
+  border-top: 1px solid var(--surface-2);
+}
+
+.pref-row__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.pref-row__label {
+  font-size: var(--fs-md);
+  font-weight: 500;
+  color: var(--text);
+}
+
+.pref-row__hint {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+/* Both controls are 84px wide, so the theme and language rows line up. */
+.pref-row__segmented {
+  width: 84px;
+}
+
+.pref-row__segmented .segmented__option {
+  flex: 1;
+}
+
+/* Theme: the same track and sliding thumb as the language control, so both rows match. */
+.theme-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  width: 84px;
+  height: 32px;
+  padding: 0;
+  background-color: var(--surface-2);
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: border-color var(--t-med) var(--ease);
+}
+
+.theme-switch:hover {
+  border-color: var(--text-muted);
+}
+
+/* The thumb is the selected chip of the language control (solid accent, dark glyph); it slides to the right when dark. */
+.theme-switch__thumb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 24px;
+  margin-left: 3px;
+  color: var(--on-accent);
+  background-color: var(--accent);
+  border-radius: 6px;
+  transition: transform var(--t-med) var(--ease);
+}
+
+/* The thumb covers one half of the track, like one selected option of the language control. */
+.theme-switch[aria-checked='true'] .theme-switch__thumb {
+  transform: translateX(38px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-switch,
+  .theme-switch__thumb {
+    transition: none;
+  }
+}

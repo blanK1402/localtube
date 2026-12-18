@@ -1,0 +1,134 @@
+.downloads {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.downloads__form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  background-color: var(--surface);
+  border: 1px solid transparent;
+  border-radius: 14px;
+}
+
+.downloads__label {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.downloads__row {
+  display: flex;
+  gap: 8px;
+}
+
+.downloads__url {
+  flex: 1;
+  min-width: 0;
+}
+
+.downloads__options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.downloads__field {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-md);
+  color: var(--text-muted);
+}
+
+.downloads__check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-md);
+  cursor: pointer;
+}
+
+.downloads__list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The tabs on the left and the actions of the tab on the right, on one line. */
+.downloads__head {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+.downloads__head .tab-bar {
+  flex: 1 1 auto;
+  align-self: center;
+  min-width: 0;
+  padding-bottom: 0;
+}
+
+/* Actions on all the downloads of a tab, above its list. */
+.downloads__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-left: auto;
+}
+
+/* Progress of a download in progress: a bar with the details under it. */
+.downloads__progress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.downloads__bar {
+  position: relative;
+  height: 4px;
+  overflow: hidden;
+  background-color: var(--surface-3);
+  border-radius: 2px;
+}
+
+.downloads__bar-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  background-color: var(--accent);
+  border-radius: 2px;
+  transition: width 400ms ease;
+}
+
+.downloads__bar-fill--indeterminate {
+  width: 35%;
+  animation: downloads-indeterminate 1.2s ease-in-out infinite;
+}
+
+@keyframes downloads-indeterminate {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+
+.downloads__progress-text {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}

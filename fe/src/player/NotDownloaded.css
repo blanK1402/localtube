@@ -1,0 +1,101 @@
+/* Shown where the player would be when the video is not on this PC: the thumbnail, dimmed, behind a card. */
+.not-downloaded {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  padding: 16px;
+  overflow: hidden;
+  color: #f1f1f1;
+  background-color: #000;
+  box-sizing: border-box;
+}
+
+.not-downloaded__backdrop {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background-position: center;
+  background-size: cover;
+  filter: blur(18px) brightness(0.35);
+  transform: scale(1.1);
+}
+
+.not-downloaded__card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(420px, 100%);
+  padding: 22px 20px;
+  text-align: center;
+  background-color: rgba(24, 24, 24, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+}
+
+.not-downloaded__icon {
+  color: #aaaaaa;
+}
+
+.not-downloaded__title {
+  margin: 10px 0 6px;
+  font-size: var(--fs-base);
+  font-weight: 600;
+}
+
+.not-downloaded__hint {
+  margin: 0 0 14px;
+  font-size: var(--fs-md);
+  color: #aaaaaa;
+}
+
+/* Quality and download on one row, the same height: the choice reads as part of the action. */
+.not-downloaded__download {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  width: 100%;
+  margin-top: 8px;
+}
+
+.not-downloaded__field {
+  display: flex;
+  flex: 0 0 132px;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.not-downloaded__select {
+  width: 100%;
+}
+
+.not-downloaded__start {
+  flex: 1 1 auto;
+  height: 40px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-body);
+  font-weight: 600;
+}
+
+/* Pause, resume or retry the download of this video. */
+.not-downloaded__actions {
+  display: flex;
+  gap: var(--s-2);
+  justify-content: center;
+  margin-top: var(--s-2);
+}
+
+.not-downloaded__actions .button {
+  gap: var(--s-2);
+}
+
+.not-downloaded__progress {
+  width: 100%;
+  margin-top: var(--s-3);
+  text-align: left;
+}

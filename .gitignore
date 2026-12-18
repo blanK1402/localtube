@@ -1,0 +1,34 @@
+/.venv
+.venv/
+.env
+!.env.example
+__pycache__/
+*.pyc
+*.pyo
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+dist/
+build/
+CLAUDE.md
+
+# Thumbnails and avatars downloaded for the frontend
+fe/public/cache/
+
+# The files of docker-compose (MEDIA_DIR)
+media/
+
+*.egg-info/
+
+# Local backups of the database and the image cache
+backups/
+
+# Screenshots and logs of the browser tests
+.playwright-mcp/
+
+# Local HTTPS certificate (private key): never commit it.
+fe/certs/
+
+# API output when started by hand
+api.log

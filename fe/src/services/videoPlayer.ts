@@ -1,4 +1,4 @@
-import type { MediaTracks, PlayerSource, SubtitleService } from 'player-kit'
+import type { MediaTracks, PlayerSource, SubtitleService } from '@blank1402/player-kit'
 
 import { API_BASE, apiFetch, apiSend, ApiError } from './api'
 import { getOpenSubtitlesStatus } from './opensubtitles'

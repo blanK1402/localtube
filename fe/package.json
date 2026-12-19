@@ -10,9 +10,9 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@blank1402/player-kit": "file:../../player-kit",
     "@fontsource/rubik": "^5.3.1",
     "lucide-react": "^1.65.0",
-    "player-kit": "file:../../player-kit",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router": "^7.18.5"

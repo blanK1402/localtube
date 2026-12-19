@@ -6,7 +6,8 @@ also as an installable web app and an Android app.
 - **Home and Shorts** from the downloaded videos, with a feed that learns from likes, follows and watch time.
 - **Downloads** with yt-dlp: a queue with workers, a speed limit, pause and resume, and named lists of channels.
 - **Player** with every audio track and subtitle of the file, subtitles beside it, and an OpenSubtitles search that
-  syncs the file to the video (through [subs-kit](https://github.com/blanK1402/subs-kit)).
+  syncs the file to the video (through [subs-kit](https://github.com/blanK1402/subs-kit) on the API and
+  [player-kit](https://github.com/blanK1402/player-kit) on the web).
 - **Accounts** with passwords and two roles: `admin` manages everything, `user` watches.
 
 Stack: FastAPI, SQLAlchemy and Alembic on PostgreSQL; React, TypeScript and Vite; Flutter with media_kit.

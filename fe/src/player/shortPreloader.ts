@@ -1,4 +1,4 @@
-import { fileUrl } from '../services/mediaTracks'
+import { videoFileUrl } from '../services/videoPlayer'
 import type { Video } from '../types/video'
 
 /** Seconds fetched of each of the Shorts after the current one, at the start and beside it. */
@@ -22,7 +22,7 @@ function shortElementOf(video: Video): HTMLVideoElement {
     element.playsInline = true
     element.disablePictureInPicture = true
     element.disableRemotePlayback = true
-    element.src = fileUrl('video', video.id)
+    element.src = videoFileUrl(video.id)
     made.set(video.video_id, element)
   }
   return element

@@ -1,6 +1,6 @@
 import { useMemo, useRef } from 'react'
-import { Player, shrinkTransform, type SwipeDown } from '@blank1402/player-kit'
-import '@blank1402/player-kit/style.css'
+import { Player, shrinkTransform, type SwipeDown } from '@roger1402/player-kit'
+import '@roger1402/player-kit/style.css'
 
 import ChannelAvatar from '../components/ChannelAvatar'
 import ReactionPill from '../components/ReactionPill'

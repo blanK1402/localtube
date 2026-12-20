@@ -150,19 +150,3 @@ class DownloadOptions {
   final int defaultQuality;
 }
 
-/// A subtitle file beside a video on the server (the subtitles inside an MKV play by themselves).
-class ServerSubtitle {
-  ServerSubtitle({required this.id, required this.language, required this.source, this.title});
-
-  factory ServerSubtitle.fromJson(Map<String, dynamic> json) => ServerSubtitle(
-        id: json['id'].toString(),
-        language: json['language'] as String? ?? '',
-        source: json['source'] as String? ?? 'file',
-        title: json['title'] as String?,
-      );
-
-  final String id;
-  final String language;
-  final String source;
-  final String? title;
-}

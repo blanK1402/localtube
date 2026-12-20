@@ -1,20 +1,16 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:media_kit/media_kit.dart';
-import 'package:media_kit_video/media_kit_video.dart';
+import 'package:player_kit/player_kit.dart';
 import 'package:provider/provider.dart';
 
 import '../api/api.dart';
-import '../api/models.dart' show ServerSubtitle;
 import '../state/device_library.dart';
 import '../state/session.dart';
 import '../theme.dart';
-import '../widgets/common.dart';
 
-/// What to play: a downloaded YouTube video (`video`), by its id on
-/// the server. When the phone keeps the file, it plays from the phone, also without the server.
+/// What to play: a downloaded YouTube video (`video`), by its id on the server. When the phone
+/// keeps the file, it plays from the phone, also without the server.
 class PlayRequest {
   const PlayRequest({required this.kind, required this.id, required this.title, this.subtitle});
 
@@ -30,8 +26,9 @@ class PlayRequest {
 Future<void> openPlayer(BuildContext context, PlayRequest request) =>
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => PlayerScreen(request: request)));
 
-/// Plays with libmpv (media_kit): MKV, every audio track and the subtitles inside the file, from
-/// the server or from the phone. Where the account left it is read and saved every 10 s.
+/// The player of player-kit (the web's, on media_kit) with LocalTube's colours: from the server or
+/// from the phone, where the account left it, saved every 10 s and on leaving; administrators can
+/// look up subtitles on OpenSubtitles.
 class PlayerScreen extends StatefulWidget {
   const PlayerScreen({super.key, required this.request});
 
@@ -42,16 +39,20 @@ class PlayerScreen extends StatefulWidget {
 }
 
 class _PlayerScreenState extends State<PlayerScreen> {
-  late final Player _player = Player();
-  late final VideoController _controller = VideoController(_player);
-  Timer? _reporter;
   late final Api _api;
   late final int? _userId;
+  late final bool _admin;
+  PlayerSource? _source;
+  Duration? _start;
   bool _offline = false;
-  String? _error;
+  Timer? _reporter;
+  Duration _position = Duration.zero;
   int _lastReported = -1;
 
   PlayRequest get _request => widget.request;
+  bool get _local => _request.kind == 'local';
+  String get _base => _local ? '/local-videos/${_request.id}' : '/videos/${_request.id}';
+  String get _watched => _local ? '/users/$_userId/local-watched-videos' : '/users/$_userId/watched-videos';
 
   @override
   void initState() {
@@ -59,41 +60,39 @@ class _PlayerScreenState extends State<PlayerScreen> {
     final session = context.read<Session>();
     _api = session.api;
     _userId = session.user?.id;
-    _open();
+    _admin = session.user?.isAdmin ?? false;
+    _prepare();
   }
 
-  Future<void> _open() async {
+  Future<void> _prepare() async {
     final device = context.read<DeviceLibrary>();
     final kept = device.find(_request.key);
-    final String source;
+    final PlayerSource source;
     if (kept != null && kept.done) {
-      source = device.pathOf(kept);
       _offline = true;
+      source = PlayerSource(id: _request.key, url: device.pathOf(kept));
     } else {
-      source = _api.url(_request.filePath);
+      source = PlayerSource(
+        id: _request.key,
+        url: _api.url(_request.filePath),
+        loadTracks: () async => MediaTracks.fromJson(await _api.get('$_base/tracks') as Map<String, dynamic>),
+        subtitleUrl: (trackId) => _api.url('$_base/subtitles/${Uri.encodeComponent(trackId)}'),
+      );
     }
     final start = await _startPosition();
-    try {
-      await _player.open(Media(source, start: start > 0 ? Duration(seconds: start) : null));
-    } catch (error) {
-      if (mounted) setState(() => _error = '$error');
-      return;
-    }
-    _player.stream.error.listen((message) {
-      if (mounted && message.isNotEmpty) setState(() => _error = message);
+    if (!mounted) return;
+    setState(() {
+      _source = source;
+      _start = start > 0 ? Duration(seconds: start) : null;
     });
-    if (!_offline) unawaited(_addSubtitleFiles());
     _reporter = Timer.periodic(const Duration(seconds: 10), (_) => _report());
   }
 
   /// Where the account left it, from the server; 0 offline or when never watched.
   Future<int> _startPosition() async {
     if (_userId == null) return 0;
-    final path = _request.kind == 'local'
-        ? '/users/$_userId/local-watched-videos/${_request.id}'
-        : '/users/$_userId/watched-videos/${_request.id}';
     try {
-      final data = await _api.get(path) as Map<String, dynamic>;
+      final data = await _api.get('$_watched/${_request.id}') as Map<String, dynamic>;
       final position = (data['last_position'] as num?)?.toInt() ?? 0;
       final duration = (data['video_duration'] as num?)?.toInt();
       // Watched to the end: starts again.
@@ -104,37 +103,30 @@ class _PlayerScreenState extends State<PlayerScreen> {
     }
   }
 
-  /// The `.srt`/`.vtt` files beside the video on the server (the tracks inside the MKV are there already).
-  Future<void> _addSubtitleFiles() async {
-    final base = _request.kind == 'local' ? '/local-videos/${_request.id}' : '/videos/${_request.id}';
-    try {
-      final data = await _api.get('$base/tracks') as Map<String, dynamic>;
-      final subtitles = (data['subtitles'] as List? ?? const [])
-          .map((item) => ServerSubtitle.fromJson(item as Map<String, dynamic>))
-          .where((track) => track.source == 'file')
-          .toList();
-      if (subtitles.isEmpty) return;
-      // libmpv takes one external track at a time: the Spanish one first, else the first one.
-      final chosen = subtitles.firstWhere((track) => track.language.startsWith('es'), orElse: () => subtitles.first);
-      await _player.setSubtitleTrack(SubtitleTrack.uri(
-        _api.url('$base/subtitles/${Uri.encodeComponent(chosen.id)}'),
-        title: chosen.title ?? chosen.language,
-        language: chosen.language,
-      ));
-    } catch (_) {
-      // Without the list, the video plays without them.
-    }
+  /// The OpenSubtitles search of the video, for administrators and only from the server.
+  SubtitleService? get _subtitleService {
+    if (!_admin || _offline) return null;
+    final base = '/opensubtitles/${_local ? 'local' : 'yt'}/${_request.id}';
+    return SubtitleService(
+      configured: () async => ((await _api.get('/opensubtitles/status') as Map<String, dynamic>)['configured'] as bool?) ?? false,
+      search: (languages) async => [
+        for (final item in await _api.get('$base/search', query: {'languages': languages}) as List)
+          SubtitleResult.fromJson(item as Map<String, dynamic>),
+      ],
+      download: ({required fileId, required language, required replace}) async => SubtitleDownload.fromJson(
+        await _api.post('$base/download', {'file_id': fileId, 'language': language, 'replace': replace}) as Map<String, dynamic>,
+      ),
+      errorCode: (error) => error is ApiException ? error.code : null,
+    );
   }
 
   Future<void> _report({bool closed = false}) async {
-    if (_userId == null) return;
-    final position = _player.state.position.inSeconds;
+    if (_userId == null || _source == null) return;
+    final position = _position.inSeconds;
     if (position == _lastReported && !closed) return;
     _lastReported = position;
-    final body = {'video_id': _request.id, 'position': position, if (_request.kind == 'video') 'closed': closed};
-    final path = _request.kind == 'local' ? '/users/$_userId/local-watched-videos' : '/users/$_userId/watched-videos';
     try {
-      await _api.post(path, body);
+      await _api.post(_watched, {'video_id': _request.id, 'position': position, if (!_local) 'closed': closed});
     } catch (_) {
       // Offline, or the server is away: the position is not saved this time.
     }
@@ -144,87 +136,33 @@ class _PlayerScreenState extends State<PlayerScreen> {
   void dispose() {
     _reporter?.cancel();
     unawaited(_report(closed: true));
-    _player.dispose();
-    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-    SystemChrome.setPreferredOrientations([]);
     super.dispose();
-  }
-
-  Future<void> _chooseTracks() async {
-    final tracks = _player.state.tracks;
-    final current = _player.state.track;
-    final audio = tracks.audio.where((track) => track.id != 'auto' && track.id != 'no').toList();
-    final subtitles = tracks.subtitle.where((track) => track.id != 'auto').toList();
-    await showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: Palette.surface,
-      showDragHandle: true,
-      builder: (context) => SafeArea(
-        child: ListView(
-          shrinkWrap: true,
-          children: [
-            const Padding(padding: EdgeInsets.fromLTRB(16, 0, 16, 4), child: Text('Audio', style: TextStyle(fontWeight: FontWeight.w600))),
-            for (final track in audio)
-              ListTile(
-                title: Text(_trackName(track.title, track.language, track.id)),
-                trailing: current.audio.id == track.id ? const Icon(Icons.check, color: Palette.accent) : null,
-                onTap: () {
-                  _player.setAudioTrack(track);
-                  Navigator.pop(context);
-                },
-              ),
-            const Padding(padding: EdgeInsets.fromLTRB(16, 12, 16, 4), child: Text('Subtítulos', style: TextStyle(fontWeight: FontWeight.w600))),
-            for (final track in subtitles)
-              ListTile(
-                title: Text(track.id == 'no' ? 'Sin subtítulos' : _trackName(track.title, track.language, track.id)),
-                trailing: current.subtitle.id == track.id ? const Icon(Icons.check, color: Palette.accent) : null,
-                onTap: () {
-                  _player.setSubtitleTrack(track);
-                  Navigator.pop(context);
-                },
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  static String _trackName(String? title, String? language, String id) {
-    final parts = [?language, ?title].where((part) => part.isNotEmpty).toList();
-    return parts.isEmpty ? 'Pista $id' : parts.join(' · ');
   }
 
   @override
   Widget build(BuildContext context) {
+    final source = _source;
     return Scaffold(
       backgroundColor: Colors.black,
-      appBar: AppBar(
-        backgroundColor: Colors.black,
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(_request.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16)),
-            if (_request.subtitle != null || _offline)
-              Text(
-                [?_request.subtitle, if (_offline) 'En el móvil'].join('  ·  '),
-                style: const TextStyle(fontSize: 12, color: Palette.textMuted),
+      body: source == null
+          ? const Center(child: CircularProgressIndicator())
+          : KitPlayer(
+              source: source,
+              startAt: _start,
+              title: _request.title,
+              caption: [?_request.subtitle, if (_offline) 'En el móvil'].join('  ·  '),
+              preferredSubtitle: 'es',
+              subtitles: _subtitleService,
+              theme: const PlayerKitTheme(
+                accent: Palette.accent,
+                onAccent: Palette.onAccent,
+                muted: Palette.textMuted,
+                danger: Palette.danger,
+                fontFamily: 'Rubik',
               ),
-          ],
-        ),
-        actions: [
-          IconButton(onPressed: _chooseTracks, icon: const Icon(Icons.subtitles_outlined), tooltip: 'Audio y subtítulos'),
-        ],
-      ),
-      body: SafeArea(
-        child: _error != null
-            ? CenteredMessage('No se puede reproducir: $_error', icon: Icons.error_outline)
-            : Center(
-                child: Video(
-                  controller: _controller,
-                  controls: MaterialVideoControls,
-                ),
-              ),
-      ),
+              onProgress: (position, _) => _position = position,
+              onBack: () => Navigator.maybePop(context),
+            ),
     );
   }
 }

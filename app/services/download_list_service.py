@@ -1,5 +1,7 @@
 """Download lists: named sets of channels, kept for the downloads."""
 
+from datetime import datetime, timezone
+
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -17,6 +19,10 @@ def _read(download_list: DownloadList) -> DownloadListRead:
         id=download_list.id,
         name=download_list.name,
         channel_ids=[channel.id for channel in download_list.channels],
+        auto_download=download_list.auto_download,
+        auto_kind=download_list.auto_kind,
+        auto_quality=download_list.auto_quality,
+        auto_since=download_list.auto_since,
     )
 
 
@@ -74,3 +80,20 @@ def delete_list(db: Session, list_id: int) -> bool:
     db.delete(download_list)
     db.commit()
     return True
+
+
+def set_auto(
+    db: Session, list_id: int, *, enabled: bool, kind: str, quality: int | None
+) -> DownloadListRead | None:
+    """Turns the auto download of a list on or off. Turning it on starts counting from now, so the
+    uploads published before are never downloaded by it. None if the list does not exist."""
+    download_list = db.get(DownloadList, list_id)
+    if download_list is None:
+        return None
+    if enabled and not download_list.auto_download:
+        download_list.auto_since = datetime.now(timezone.utc)
+    download_list.auto_download = enabled
+    download_list.auto_kind = kind
+    download_list.auto_quality = quality
+    db.commit()
+    return _read(download_list)

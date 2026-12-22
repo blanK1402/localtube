@@ -18,7 +18,7 @@ from app.core.database import SessionLocal
 from app.core.errors import ApiError, render
 from app.core.logging import setup_logging
 from app.core.security_headers import SecurityHeaders
-from app.services import download_location, downloader
+from app.services import auto_download_service, download_location, downloader
 
 setup_logging()
 logger = logging.getLogger(__name__)
@@ -46,8 +46,11 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
             logger.info("%s interrupted download(s) back in the queue", recovered)
     except Exception:
         logger.exception("The interrupted downloads could not be recovered")
+    # Looks every so often for new uploads of the channels of the auto download lists.
+    auto_download_service.start_watcher()
     logger.info("Starting %s v%s", settings.app_name, settings.app_version)
     yield
+    auto_download_service.stop_watcher()
     logger.info("Stopping %s", settings.app_name)
 
 

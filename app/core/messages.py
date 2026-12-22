@@ -68,6 +68,10 @@ MESSAGES: dict[str, tuple[str, str]] = {
     "download_not_paused": ("It is not paused", "No está en pausa"),
     "download_not_failed": ("It did not fail", "No falló"),
     "video_unreadable": ("Could not read the video: {error}", "No se pudo leer el video: {error}"),
+    "auto_download_running": (
+        "The server is already looking for new uploads",
+        "El servidor ya está buscando videos nuevos",
+    ),
     "list_name_taken": ("A list named '{name}' already exists", "Ya existe una lista llamada '{name}'"),
     "youtube_key_missing": (
         "The YouTube API key is not configured",

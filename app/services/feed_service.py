@@ -12,6 +12,7 @@ from sqlalchemy import Select, and_, case, exists, func, literal, or_, select
 from sqlalchemy.orm import Session
 from sqlalchemy.sql.elements import ColumnElement
 
+from app.models.associations import user_follows
 from app.models.channel import Channel
 from app.models.channel_rate import ChannelRate
 from app.models.video import Video, VideoFormat, not_deleted
@@ -56,6 +57,13 @@ def _matching(filters: VideoFilters, words: list[str]) -> Select[Any]:
             WatchedVideo.video_id == Video.id,
         )
         stmt = stmt.where(~watched)
+
+    if filters.followed_by is not None:
+        followed = exists().where(
+            user_follows.c.user_id == filters.followed_by,
+            user_follows.c.channel_id == Video.channel_id,
+        )
+        stmt = stmt.where(followed)
 
     # Every word must be in the title or in the channel name (not just one of them).
     for word in words:

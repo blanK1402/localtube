@@ -268,6 +268,10 @@ class YouTubeClient:
             }
         return self._category_names
 
+    def fill_details(self, videos: list[VideoInfo]) -> None:
+        """Fills the duration, category and tags of videos read elsewhere (one unit per 50 videos)."""
+        self._fill_details(videos)
+
     def _fill_details(self, videos: list[VideoInfo]) -> None:
         """Fills the duration, category and tags of the videos from their full data."""
         if not videos:

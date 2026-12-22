@@ -81,6 +81,10 @@ class VideoFilters:
         int | None,
         Query(ge=1, description="Only the videos this user has not watched yet."),
     ] = None
+    followed_by: Annotated[
+        int | None,
+        Query(ge=1, description="Only the videos of the channels this user follows."),
+    ] = None
     duration: Annotated[SearchDuration, Query()] = "any"
     sort: Annotated[VideoSort, Query()] = "newest"
     seed: Annotated[

@@ -8,7 +8,8 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.database import get_db
-from app.schemas.common import HealthResponse
+from app.schemas.common import ConnectivityRead, HealthResponse
+from app.services import connectivity
 
 router = APIRouter(tags=["health"])
 
@@ -35,3 +36,10 @@ def health_check(db: DbSession) -> HealthResponse:
 def ping() -> dict[str, str]:
     """Replies with ``pong`` without touching the database."""
     return {"message": "pong"}
+
+
+@router.get("/connectivity", response_model=ConnectivityRead, summary="Whether the server reaches YouTube")
+def read_connectivity() -> ConnectivityRead:
+    """``internet`` false: the downloaded videos still play, but nothing new can be downloaded."""
+    online, checked_at = connectivity.internet()
+    return ConnectivityRead(internet=online, checked_at=checked_at)

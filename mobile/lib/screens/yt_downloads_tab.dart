@@ -25,6 +25,8 @@ class _YtDownloadsTabState extends State<YtDownloadsTab> with AutomaticKeepAlive
   String? _error;
   Timer? _listTimer;
   Timer? _progressTimer;
+  /// The status shown, or null for every one.
+  String? _filter;
 
   Api get _api => context.read<Session>().api;
 
@@ -123,8 +125,17 @@ class _YtDownloadsTabState extends State<YtDownloadsTab> with AutomaticKeepAlive
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    final videos = _videos;
-    final failed = videos?.where((video) => video.downloadStatus == 'failed').length ?? 0;
+    final all = _videos;
+    final failed = all?.where((video) => video.downloadStatus == 'failed').length ?? 0;
+    final counts = <String, int>{};
+    for (final video in all ?? const <Video>[]) {
+      counts.update(video.downloadStatus ?? '', (n) => n + 1, ifAbsent: () => 1);
+    }
+    // A status with nothing left shows every download again.
+    final filter = (counts[_filter] ?? 0) > 0 ? _filter : null;
+    final videos = filter == null ? all : all?.where((video) => video.downloadStatus == filter).toList();
+    final activeIds = [for (final video in all ?? const <Video>[]) if (video.active) video.id];
+    final failedIds = [for (final video in all ?? const <Video>[]) if (video.downloadStatus == 'failed') video.id];
     return RefreshIndicator(
       onRefresh: _reload,
       child: ListView(
@@ -179,10 +190,57 @@ class _YtDownloadsTabState extends State<YtDownloadsTab> with AutomaticKeepAlive
                     icon: const Icon(Icons.refresh),
                     label: Text('Reintentar $failed'),
                   ),
+                if (failed > 0)
+                  OutlinedButton.icon(
+                    onPressed: () async {
+                      if (await confirm(context, 'Quitar $failed fallidas', body: 'Salen de las descargas; se pueden volver a pedir.', action: 'Quitar')) {
+                        await _act(() => _api.post('/downloads/discard-failed', {'ids': failedIds}), done: 'Fallidas quitadas');
+                      }
+                    },
+                    icon: const Icon(Icons.playlist_remove),
+                    label: const Text('Quitar fallidas'),
+                  ),
+                if (activeIds.isNotEmpty)
+                  OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(foregroundColor: Palette.danger),
+                    onPressed: () async {
+                      if (await confirm(context, 'Vaciar la cola', body: 'Se cancelan ${activeIds.length} descargas y se borran sus archivos a medias.', action: 'Vaciar', danger: true)) {
+                        await _act(() => _api.post('/downloads/cancel', {'ids': activeIds}), done: 'Cola vacía');
+                      }
+                    },
+                    icon: const Icon(Icons.clear_all),
+                    label: const Text('Vaciar cola'),
+                  ),
               ],
             ),
           ),
           const SectionTitle('En la cola'),
+          if (all != null && all.isNotEmpty)
+            SizedBox(
+              height: 40,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                children: [
+                  for (final (status, label) in const [
+                    (null, 'Todas'),
+                    ('downloading', 'Descargando'),
+                    ('queued', 'En cola'),
+                    ('paused', 'En pausa'),
+                    ('failed', 'Fallidas'),
+                  ])
+                    if (status == null || (counts[status] ?? 0) > 0)
+                      Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: ChoiceChip(
+                          label: Text(status == null ? '$label ${all.length}' : '$label ${counts[status]}'),
+                          selected: filter == status,
+                          onSelected: (_) => setState(() => _filter = status),
+                        ),
+                      ),
+                ],
+              ),
+            ),
           if (videos == null && _error == null) const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator())),
           if (_error != null && videos == null)
             CenteredMessage(_error!, icon: Icons.cloud_off_outlined, action: FilledButton(onPressed: _reload, child: const Text('Reintentar'))),

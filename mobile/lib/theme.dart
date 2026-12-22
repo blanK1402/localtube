@@ -1,17 +1,20 @@
 import 'package:flutter/material.dart';
 
-/// The colours of the web app (`fe/src/styles/tokens.css`, dark theme), and its typeface, Rubik.
+/// The colours of the web app (`fe/src/styles/tokens.css`, "Jade" dark theme), and its typeface, Rubik.
 abstract final class Palette {
-  static const bg = Color(0xFF1F2023);
-  static const surface = Color(0xFF2A2B2E);
-  static const surface2 = Color(0xFF3A3B3F);
-  static const surface3 = Color(0xFF4A4B50);
-  static const text = Color(0xFFF2F2F0);
-  static const textMuted = Color(0xFFA6A7AA);
-  static const accent = Color(0xFFF5DF4D);
-  static const onAccent = Color(0xFF1F2023);
-  static const danger = Color(0xFFE5484D);
-  static const success = Color(0xFF3FB950);
+  static const bg = Color(0xFF0D1311);
+  static const surface = Color(0xFF151D1A);
+  static const surface2 = Color(0xFF1F2A26);
+  static const surface3 = Color(0xFF2B3833);
+  static const line = Color(0xFF24322D);
+  static const text = Color(0xFFEAF2EE);
+  static const textMuted = Color(0xFF93A69D);
+  static const accent = Color(0xFF3DDC97);
+  static const accentInk = Color(0xFF6FE8B3);
+  static const accentSoft = Color(0xFF123326);
+  static const onAccent = Color(0xFF04140C);
+  static const danger = Color(0xFFFF6B6B);
+  static const success = Color(0xFF3DDC97);
 }
 
 ThemeData buildTheme() {
@@ -28,10 +31,10 @@ ThemeData buildTheme() {
     surfaceContainerHigh: Palette.surface2,
     surfaceContainerHighest: Palette.surface3,
     onSurfaceVariant: Palette.textMuted,
-    outline: Palette.surface3,
+    outline: Palette.line,
     outlineVariant: Palette.surface2,
     error: Palette.danger,
-    onError: Colors.white,
+    onError: Color(0xFF1A0505),
   );
   final base = ThemeData(colorScheme: scheme, useMaterial3: true, fontFamily: 'Rubik', brightness: Brightness.dark);
   return base.copyWith(
@@ -45,15 +48,18 @@ ThemeData buildTheme() {
       titleTextStyle: TextStyle(fontFamily: 'Rubik', fontSize: 20, fontWeight: FontWeight.w600, color: Palette.text),
     ),
     navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: Palette.surface,
-      indicatorColor: Palette.accent,
+      backgroundColor: Palette.bg,
+      surfaceTintColor: Colors.transparent,
+      height: 64,
+      indicatorColor: Palette.accentSoft,
       iconTheme: WidgetStateProperty.resolveWith(
-        (states) => IconThemeData(color: states.contains(WidgetState.selected) ? Palette.onAccent : Palette.textMuted),
+        (states) => IconThemeData(color: states.contains(WidgetState.selected) ? Palette.accentInk : Palette.text),
       ),
       labelTextStyle: WidgetStateProperty.resolveWith(
         (states) => TextStyle(
           fontFamily: 'Rubik',
-          fontSize: 12,
+          fontSize: 11,
+          fontWeight: states.contains(WidgetState.selected) ? FontWeight.w600 : FontWeight.w400,
           color: states.contains(WidgetState.selected) ? Palette.text : Palette.textMuted,
         ),
       ),

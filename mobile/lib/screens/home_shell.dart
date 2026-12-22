@@ -3,11 +3,13 @@ import 'package:provider/provider.dart';
 
 import '../state/session.dart';
 import 'account_screen.dart';
-import 'device_screen.dart';
 import 'downloads_screen.dart';
+import 'shorts_screen.dart';
+import 'subscriptions_screen.dart';
 import 'videos_screen.dart';
 
-/// The bottom bar. Everyone: Inicio and Cuenta. Administrators also get Descargas and En el móvil.
+/// The bottom bar, as YouTube's: Inicio, Shorts, Suscripciones and Tú. Administrators also get
+/// Descargas; what is saved on the phone is inside Tú.
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
 
@@ -22,12 +24,17 @@ class _HomeShellState extends State<HomeShell> {
   Widget build(BuildContext context) {
     final user = context.watch<Session>().user!;
     final tabs = <({IconData icon, IconData selected, String label, Widget page})>[
-      (icon: Icons.home_outlined, selected: Icons.home, label: 'Inicio', page: const VideosScreen()),
+      (
+        icon: Icons.home_outlined,
+        selected: Icons.home,
+        label: 'Inicio',
+        page: VideosScreen(onOpenSubscriptions: () => setState(() => _index = 2)),
+      ),
+      (icon: Icons.smart_display_outlined, selected: Icons.smart_display, label: 'Shorts', page: const ShortsScreen()),
+      (icon: Icons.subscriptions_outlined, selected: Icons.subscriptions, label: 'Suscripciones', page: const SubscriptionsScreen()),
       if (user.isAdmin)
         (icon: Icons.download_outlined, selected: Icons.download, label: 'Descargas', page: const DownloadsScreen()),
-      if (user.isAdmin)
-        (icon: Icons.phone_android_outlined, selected: Icons.phone_android, label: 'En el móvil', page: const DeviceScreen()),
-      (icon: Icons.person_outline, selected: Icons.person, label: 'Cuenta', page: const AccountScreen()),
+      (icon: Icons.person_outline, selected: Icons.person, label: 'Tú', page: const AccountScreen()),
     ];
     final index = _index.clamp(0, tabs.length - 1);
     return Scaffold(

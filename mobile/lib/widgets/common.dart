@@ -262,7 +262,7 @@ Future<bool> confirm(BuildContext context, String title, {String? body, String a
       actions: [
         TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancelar')),
         FilledButton(
-          style: danger ? FilledButton.styleFrom(backgroundColor: Palette.danger, foregroundColor: Colors.white) : null,
+          style: danger ? FilledButton.styleFrom(backgroundColor: Palette.danger, foregroundColor: const Color(0xFF1A0505)) : null,
           onPressed: () => Navigator.pop(context, true),
           child: Text(action),
         ),

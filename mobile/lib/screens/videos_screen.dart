@@ -7,13 +7,91 @@ import '../api/models.dart';
 import '../state/session.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
-import '../widgets/keep_button.dart';
-import 'player_screen.dart';
+import '../widgets/video_card.dart';
 
-/// The YouTube videos stored on the server, newest first: long videos or Shorts, with a search.
-/// "Continuar viendo" first, as the web app's home.
+/// "Sin internet": the server does not reach YouTube. What is downloaded still plays.
+class OfflineChip extends StatefulWidget {
+  const OfflineChip({super.key});
+
+  @override
+  State<OfflineChip> createState() => _OfflineChipState();
+}
+
+class _OfflineChipState extends State<OfflineChip> {
+  bool _internet = true;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _check();
+    _timer = Timer.periodic(const Duration(minutes: 1), (_) => _check());
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _check() async {
+    try {
+      final data = await context.read<Session>().api.get('/connectivity') as Map<String, dynamic>;
+      if (mounted) setState(() => _internet = data['internet'] as bool? ?? true);
+    } catch (_) {
+      // The server itself is out of reach: the screens show that error.
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_internet) return const SizedBox.shrink();
+    return Tooltip(
+      message: 'El servidor no llega a YouTube. Todo lo descargado funciona.',
+      child: Container(
+        margin: const EdgeInsets.only(right: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(color: Palette.accentSoft, borderRadius: BorderRadius.circular(99)),
+        child: const Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.wifi_off, size: 16, color: Palette.accentInk),
+            SizedBox(width: 6),
+            Text('Sin internet', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Palette.accentInk)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The app's mark and name, as the web's header.
+class AppTitle extends StatelessWidget {
+  const AppTitle({super.key});
+
+  @override
+  Widget build(BuildContext context) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 30,
+            height: 21,
+            decoration: BoxDecoration(color: Palette.accent, borderRadius: BorderRadius.circular(6)),
+            child: const Icon(Icons.play_arrow_rounded, size: 18, color: Palette.onAccent),
+          ),
+          const SizedBox(width: 8),
+          const Text('LocalTube', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -0.5)),
+        ],
+      );
+}
+
+/// Inicio: what is new from the followed channels, what was left halfway, then every downloaded
+/// video, newest first, as YouTube's home. The search turns the bar into a field.
 class VideosScreen extends StatefulWidget {
-  const VideosScreen({super.key});
+  const VideosScreen({super.key, this.onOpenSubscriptions});
+
+  /// Goes to the Suscripciones tab ("Ver todo" of the first row).
+  final VoidCallback? onOpenSubscriptions;
 
   @override
   State<VideosScreen> createState() => _VideosScreenState();
@@ -24,8 +102,10 @@ class _VideosScreenState extends State<VideosScreen> {
 
   final _videos = <Video>[];
   final _continue = <Video>[];
+  final _fresh = <Video>[];
   final _scroll = ScrollController();
-  String _format = 'video';
+  final _searchField = TextEditingController();
+  bool _searching = false;
   String _query = '';
   bool _loading = false;
   bool _end = false;
@@ -36,7 +116,7 @@ class _VideosScreenState extends State<VideosScreen> {
   void initState() {
     super.initState();
     _scroll.addListener(() {
-      if (_scroll.position.pixels > _scroll.position.maxScrollExtent - 600) _more();
+      if (_scroll.position.pixels > _scroll.position.maxScrollExtent - 800) _more();
     });
     _reload();
   }
@@ -44,6 +124,7 @@ class _VideosScreenState extends State<VideosScreen> {
   @override
   void dispose() {
     _scroll.dispose();
+    _searchField.dispose();
     _debounce?.cancel();
     super.dispose();
   }
@@ -52,19 +133,28 @@ class _VideosScreenState extends State<VideosScreen> {
     _videos.clear();
     _end = false;
     _error = null;
-    final session = context.read<Session>();
-    unawaited(() async {
-      try {
-        final list = await session.api.get('/users/${session.user!.id}/watched-videos/continue', query: {'limit': '12'}) as List;
-        if (!mounted) return;
-        setState(() => _continue
-          ..clear()
-          ..addAll(list.map((item) => Video.fromJson(item as Map<String, dynamic>)).where((video) => video.ready)));
-      } catch (_) {
-        // The row is left out.
-      }
-    }());
+    final userId = context.read<Session>().user!.id;
+    unawaited(_loadRow(_continue, '/users/$userId/watched-videos/continue', {'limit': '12'}));
+    unawaited(_loadRow(_fresh, '/videos', {
+      'followed_by': '$userId',
+      'unwatched_by': '$userId',
+      'status': 'ready',
+      'format': 'video',
+      'sort': 'date',
+      'limit': '16',
+    }));
     await _more();
+  }
+
+  /// Fills one of the rows above the feed; a row that fails is left out.
+  Future<void> _loadRow(List<Video> row, String path, Map<String, String> query) async {
+    try {
+      final list = await context.read<Session>().api.get(path, query: query) as List;
+      if (!mounted) return;
+      setState(() => row
+        ..clear()
+        ..addAll(list.map((item) => Video.fromJson(item as Map<String, dynamic>)).where((video) => video.ready)));
+    } catch (_) {}
   }
 
   Future<void> _more() async {
@@ -74,8 +164,9 @@ class _VideosScreenState extends State<VideosScreen> {
     try {
       final list = await api.get('/videos', query: {
         'status': 'ready',
-        'format': _format,
-        'sort': 'newest',
+        // A search finds Shorts too; the feed is long videos, the Shorts have their tab.
+        if (_query.isEmpty) 'format': 'video',
+        'sort': _query.isEmpty ? 'newest' : 'relevance',
         'limit': '$_page',
         'skip': '${_videos.length}',
         if (_query.isNotEmpty) 'q': _query,
@@ -101,134 +192,58 @@ class _VideosScreenState extends State<VideosScreen> {
     });
   }
 
-  void _play(Video video) => openPlayer(
-        context,
-        PlayRequest(kind: 'video', id: video.id, title: video.title, subtitle: video.channelTitle),
-      );
+  void _closeSearch() {
+    _debounce?.cancel();
+    _searchField.clear();
+    setState(() => _searching = false);
+    if (_query.isNotEmpty) {
+      _query = '';
+      _reload();
+    }
+  }
+
+  /// Published in the last three days: marked "NUEVO".
+  static String? _badge(Video video) {
+    final published = video.publishedAt;
+    return published != null && DateTime.now().difference(published).inDays < 3 ? 'NUEVO' : null;
+  }
 
   @override
   Widget build(BuildContext context) {
-    final api = context.read<Session>().api;
+    final home = _query.isEmpty;
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('LocalTube'),
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(104),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: Column(
-              children: [
-                TextField(
-                  decoration: const InputDecoration(hintText: 'Buscar videos', prefixIcon: Icon(Icons.search)),
-                  onChanged: _search,
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    for (final (value, label) in [('video', 'Videos'), ('short', 'Shorts')])
-                      Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: ChoiceChip(
-                          label: Text(label),
-                          selected: _format == value,
-                          onSelected: (_) {
-                            setState(() => _format = value);
-                            _reload();
-                          },
-                        ),
-                      ),
-                  ],
-                ),
+      appBar: _searching
+          ? AppBar(
+              leading: IconButton(tooltip: 'Cerrar la búsqueda', icon: const Icon(Icons.arrow_back), onPressed: _closeSearch),
+              title: TextField(
+                controller: _searchField,
+                autofocus: true,
+                textInputAction: TextInputAction.search,
+                decoration: const InputDecoration(hintText: 'Buscar en tus videos', isDense: true),
+                onChanged: _search,
+              ),
+            )
+          : AppBar(
+              title: const AppTitle(),
+              actions: [
+                const OfflineChip(),
+                IconButton(tooltip: 'Buscar', icon: const Icon(Icons.search), onPressed: () => setState(() => _searching = true)),
               ],
             ),
-          ),
-        ),
-      ),
       body: RefreshIndicator(
         onRefresh: _reload,
         child: CustomScrollView(
           controller: _scroll,
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
-            if (_continue.isNotEmpty && _query.isEmpty && _format == 'video') ...[
-              const SliverToBoxAdapter(child: SectionTitle('Continuar viendo')),
+            if (home && _fresh.isNotEmpty)
               SliverToBoxAdapter(
-                child: SizedBox(
-                  height: 170,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    itemCount: _continue.length,
-                    separatorBuilder: (_, _) => const SizedBox(width: 12),
-                    itemBuilder: (context, index) {
-                      final video = _continue[index];
-                      return SizedBox(
-                        width: 220,
-                        child: InkWell(
-                          onTap: () => _play(video),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(12),
-                                child: AspectRatio(aspectRatio: 16 / 9, child: NetImage(api.image(video.thumbnail))),
-                              ),
-                              const SizedBox(height: 6),
-                              Text(video.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13)),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
+                child: VideoRail(title: 'Nuevo de tus suscripciones', videos: _fresh, badge: 'NUEVO', onMore: widget.onOpenSubscriptions),
               ),
-              const SliverToBoxAdapter(child: SectionTitle('Recientes')),
-            ],
-            if (_format == 'short')
-              SliverPadding(
-                padding: const EdgeInsets.all(12),
-                sliver: SliverGrid.builder(
-                  gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                    maxCrossAxisExtent: 180,
-                    childAspectRatio: 9 / 16,
-                    mainAxisSpacing: 8,
-                    crossAxisSpacing: 8,
-                  ),
-                  itemCount: _videos.length,
-                  itemBuilder: (context, index) {
-                    final video = _videos[index];
-                    return InkWell(
-                      onTap: () => _play(video),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(12),
-                        child: Stack(
-                          fit: StackFit.expand,
-                          children: [
-                            NetImage(api.image(video.thumbnail)),
-                            Align(
-                              alignment: Alignment.bottomLeft,
-                              child: Container(
-                                width: double.infinity,
-                                padding: const EdgeInsets.all(8),
-                                decoration: const BoxDecoration(
-                                  gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.transparent, Colors.black87]),
-                                ),
-                                child: Text(video.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: Colors.white)),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              )
-            else
-              SliverList.builder(
-                itemCount: _videos.length,
-                itemBuilder: (context, index) => _VideoRow(video: _videos[index], onTap: () => _play(_videos[index])),
-              ),
+            if (home && _continue.isNotEmpty) SliverToBoxAdapter(child: VideoRail(title: 'Seguir viendo', videos: _continue)),
+            if (home && (_fresh.isNotEmpty || _continue.isNotEmpty)) const SliverToBoxAdapter(child: SectionTitle('Todos tus videos')),
+            if (!home) const SliverToBoxAdapter(child: SizedBox(height: 8)),
+            VideoFeedSliver(videos: _videos, badgeFor: _badge),
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.all(24),
@@ -237,74 +252,10 @@ class _VideosScreenState extends State<VideosScreen> {
                     : _error != null
                         ? CenteredMessage(_error!, icon: Icons.cloud_off_outlined, action: FilledButton(onPressed: _reload, child: const Text('Reintentar')))
                         : _videos.isEmpty
-                            ? const CenteredMessage('No hay videos descargados.', icon: Icons.video_library_outlined)
+                            ? CenteredMessage(home ? 'No hay videos descargados.' : 'Nada coincide con «$_query».',
+                                icon: home ? Icons.video_library_outlined : Icons.search_off)
                             : const SizedBox.shrink(),
               ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _VideoRow extends StatelessWidget {
-  const _VideoRow({required this.video, required this.onTap});
-
-  final Video video;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final api = context.read<Session>().api;
-    final duration = formatDuration(video.duration);
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 8, 4, 8),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(
-              width: 160,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: AspectRatio(
-                  aspectRatio: 16 / 9,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      NetImage(api.image(video.thumbnail)),
-                      if (duration.isNotEmpty)
-                        Positioned(
-                          right: 6,
-                          bottom: 6,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                            decoration: BoxDecoration(color: Colors.black87, borderRadius: BorderRadius.circular(4)),
-                            child: Text(duration, style: const TextStyle(fontSize: 11, color: Colors.white)),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(video.title, maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14)),
-                  const SizedBox(height: 4),
-                  Text(video.channelTitle ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: Palette.textMuted)),
-                ],
-              ),
-            ),
-            KeepButton(
-              request: PlayRequest(kind: 'video', id: video.id, title: video.title, subtitle: video.channelTitle),
-              thumbnail: api.image(video.thumbnail),
-              extension: video.extension,
             ),
           ],
         ),

@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../state/device_library.dart';
 import '../state/session.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import 'device_screen.dart';
 
-/// The signed-in account, its role, the server, and signing out.
+/// "Tú": the signed-in account, what is saved on the phone (administrators), the server, and signing out.
 class AccountScreen extends StatelessWidget {
   const AccountScreen({super.key});
 
@@ -14,7 +16,7 @@ class AccountScreen extends StatelessWidget {
     final session = context.watch<Session>();
     final user = session.user!;
     return Scaffold(
-      appBar: AppBar(title: const Text('Cuenta')),
+      appBar: AppBar(title: const Text('Tú')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -41,6 +43,17 @@ class AccountScreen extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 4),
             child: Column(
               children: [
+                if (user.isAdmin)
+                  Builder(builder: (context) {
+                    final saved = context.watch<DeviceLibrary>().items.where((item) => item.done).length;
+                    return ListTile(
+                      leading: const Icon(Icons.download_for_offline_outlined),
+                      title: const Text('En el móvil'),
+                      subtitle: Text(saved == 0 ? 'Videos para ver sin el servidor' : '$saved guardados'),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const DeviceScreen())),
+                    );
+                  }),
                 ListTile(
                   leading: const Icon(Icons.dns_outlined),
                   title: const Text('Servidor'),

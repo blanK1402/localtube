@@ -60,10 +60,10 @@ class Video {
     required this.title,
     required this.url,
     required this.format,
+    this.channelId,
     this.channelTitle,
-    this.channelAvatar,
-    this.thumbnail,
     this.duration,
+    this.viewCount,
     this.publishedAt,
     this.downloadStatus,
     this.description,
@@ -76,10 +76,10 @@ class Video {
         title: json['title'] as String? ?? '',
         url: json['url'] as String? ?? '',
         format: json['format'] as String? ?? 'video',
+        channelId: json['channel_id'] as String?,
         channelTitle: json['channel_title'] as String?,
-        channelAvatar: json['channel_avatar'] as String?,
-        thumbnail: json['thumbnail_url'] as String?,
         duration: _int(json['duration_seconds']),
+        viewCount: _int(json['view_count']),
         publishedAt: DateTime.tryParse(json['published_at'] as String? ?? ''),
         downloadStatus: json['download_status'] as String?,
         description: json['description'] as String?,
@@ -91,10 +91,18 @@ class Video {
   final String title;
   final String url;
   final String format;
+  /// The channel's YouTube id (`UC…`).
+  final String? channelId;
   final String? channelTitle;
-  final String? channelAvatar;
-  final String? thumbnail;
   final int? duration;
+  final int? viewCount;
+
+  /// The thumbnail the server keeps (`/cache/thumbnails/<id>.jpg`), as the web uses it: it loads
+  /// without internet. The API sends no thumbnail field of its own.
+  String get thumbnail => '/cache/thumbnails/$videoId.jpg';
+
+  /// The channel's avatar as the server keeps it, or null for a video with no channel.
+  String? get channelAvatar => channelId == null ? null : '/cache/avatars/$channelId.jpg';
   final DateTime? publishedAt;
   final String? downloadStatus;
   final String? description;
@@ -150,3 +158,102 @@ class DownloadOptions {
   final int defaultQuality;
 }
 
+
+/// A stored channel, as the download screens list it.
+class Channel {
+  Channel({required this.id, required this.channelId, required this.name, this.videoCount = 0});
+
+  factory Channel.fromJson(Map<String, dynamic> json) => Channel(
+        id: json['id'] as int,
+        channelId: json['channel_id'] as String? ?? '',
+        name: json['name'] as String? ?? '',
+        videoCount: _int(json['video_count']) ?? 0,
+      );
+
+  final int id;
+
+  /// The YouTube id (`UC…`).
+  final String channelId;
+  final String name;
+  final int videoCount;
+
+  /// The avatar as the server keeps it: it loads without internet.
+  String get avatar => '/cache/avatars/$channelId.jpg';
+}
+
+/// What a list downloads by itself: `all`, `video` (long videos) or `short`.
+const autoKinds = {'video': 'Videos largos', 'short': 'Shorts', 'all': 'Todo'};
+
+/// A download list: a name, its channels and its auto download.
+class DownloadList {
+  DownloadList({
+    required this.id,
+    required this.name,
+    required this.channelIds,
+    this.auto = false,
+    this.autoKind = 'video',
+    this.autoQuality,
+    this.autoSince,
+  });
+
+  factory DownloadList.fromJson(Map<String, dynamic> json) => DownloadList(
+        id: json['id'] as int,
+        name: json['name'] as String? ?? '',
+        channelIds: (json['channel_ids'] as List? ?? const []).whereType<num>().map((id) => id.toInt()).toList(),
+        auto: json['auto_download'] as bool? ?? false,
+        autoKind: json['auto_kind'] as String? ?? 'video',
+        autoQuality: _int(json['auto_quality']),
+        autoSince: DateTime.tryParse(json['auto_since'] as String? ?? '')?.toLocal(),
+      );
+
+  final int id;
+  final String name;
+  final List<int> channelIds;
+  final bool auto;
+  final String autoKind;
+  final int? autoQuality;
+  final DateTime? autoSince;
+}
+
+/// One look of the server for new uploads.
+class AutoRun {
+  AutoRun({required this.finishedAt, required this.channels, required this.queued, required this.errors, required this.details});
+
+  factory AutoRun.fromJson(Map<String, dynamic> json) => AutoRun(
+        finishedAt: DateTime.tryParse(json['finished_at'] as String? ?? '')?.toLocal() ?? DateTime.now(),
+        channels: _int(json['channels']) ?? 0,
+        queued: _int(json['queued']) ?? 0,
+        errors: _int(json['errors']) ?? 0,
+        details: [
+          for (final item in (json['details'] as List? ?? const []).cast<Map<String, dynamic>>())
+            (name: item['name'] as String? ?? '', queued: _int(item['queued']) ?? 0, error: item['error'] as String?),
+        ],
+      );
+
+  final DateTime finishedAt;
+  final int channels;
+  final int queued;
+  final int errors;
+  final List<({String name, int queued, String? error})> details;
+}
+
+/// The server's watcher of new uploads.
+class AutoStatus {
+  AutoStatus({required this.interval, required this.lists, required this.channels, required this.running, this.nextRun, this.lastRun});
+
+  factory AutoStatus.fromJson(Map<String, dynamic> json) => AutoStatus(
+        interval: _int(json['interval_minutes']) ?? 30,
+        lists: _int(json['lists']) ?? 0,
+        channels: _int(json['channels']) ?? 0,
+        running: json['running'] as bool? ?? false,
+        nextRun: DateTime.tryParse(json['next_run_at'] as String? ?? '')?.toLocal(),
+        lastRun: json['last_run'] is Map ? AutoRun.fromJson(json['last_run'] as Map<String, dynamic>) : null,
+      );
+
+  final int interval;
+  final int lists;
+  final int channels;
+  final bool running;
+  final DateTime? nextRun;
+  final AutoRun? lastRun;
+}

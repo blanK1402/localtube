@@ -1,4 +1,4 @@
-import { Clapperboard, House, type LucideIcon } from 'lucide-react'
+import { Clapperboard, House, Rss, type LucideIcon } from 'lucide-react'
 import { NavLink } from 'react-router'
 
 import { backOfficeFor, type BackOfficeGroup } from '../components/backOffice'
@@ -34,6 +34,7 @@ function MenuPage() {
       entries: [
         { to: '/', label: 'nav.home', Icon: House, end: true },
         { to: '/shorts', label: 'nav.shorts', Icon: Clapperboard },
+        { to: '/subscriptions', label: 'subscriptions.title', Icon: Rss },
       ],
     },
     {

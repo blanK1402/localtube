@@ -1,5 +1,5 @@
 /*
- * Design tokens ("Rayo": charcoal and a single yellow). Every colour, size and radius of the app
+ * Design tokens ("Jade": a green-black and a single mint). Every colour, size and radius of the app
  * comes from here; components read these variables and never write raw values of their own.
  */
 
@@ -7,53 +7,59 @@
 [data-theme='dark'] {
   color-scheme: dark;
 
-  --bg: #1f2023;
-  --surface: #2a2b2e;
-  --surface-2: #3a3b3f;
-  --surface-3: #4a4b50;
-  --text: #f2f2f0;
-  --text-muted: #a6a7aa;
-  --accent: #f5df4d;
-  --accent-hover: #f8e877;
-  --on-accent: #1f2023;
-  /* The yellow where it is text or a stroke: in the light theme it turns to the text colour. */
-  --accent-ink: #f5df4d;
-  --danger: #e5484d;
-  --on-danger: #ffffff;
-  --success: #3fb950;
+  --bg: #0d1311;
+  --surface: #151d1a;
+  --surface-2: #1f2a26;
+  --surface-3: #2b3833;
+  /* Hairlines: the search field's border, dividers. */
+  --line: #24322d;
+  --text: #eaf2ee;
+  --text-muted: #93a69d;
+  --accent: #3ddc97;
+  --accent-hover: #6fe8b3;
+  --on-accent: #04140c;
+  /* The mint where it is text or a stroke: in the light theme it turns darker to stay readable. */
+  --accent-ink: #6fe8b3;
+  /* A quiet ground in the accent: the "sin internet" pill, the "nuevo" counts. */
+  --accent-soft: #123326;
+  --danger: #ff6b6b;
+  --on-danger: #1a0505;
+  --success: #3ddc97;
 
   /* Translucent layers over pictures and video (controls, duration, scrims). */
   --scrim: rgb(0 0 0 / 0.6);
   --scrim-strong: rgb(0 0 0 / 0.82);
   --on-scrim: #ffffff;
   --player-bg: #000000;
-  --overlay: rgb(10 10 12 / 0.55);
-  --shadow-pop: 0 8px 28px rgb(0 0 0 / 0.38);
+  --overlay: rgb(4 10 8 / 0.6);
+  --shadow-pop: 0 8px 28px rgb(0 0 0 / 0.45);
 }
 
 [data-theme='light'] {
   color-scheme: light;
 
-  --bg: #f4f4f2;
-  --surface: #e8e8e5;
-  --surface-2: #d9d9d5;
-  --surface-3: #c6c6c1;
-  --text: #1f2023;
-  --text-muted: #5f6064;
-  --accent: #f5df4d;
-  --accent-hover: #ecd23a;
-  --on-accent: #1f2023;
-  --accent-ink: #1f2023;
-  --danger: #d33a3f;
+  --bg: #f3f7f5;
+  --surface: #e6eeea;
+  --surface-2: #d6e2dc;
+  --surface-3: #c2d2ca;
+  --line: #ccd9d3;
+  --text: #0d1311;
+  --text-muted: #4d5f57;
+  --accent: #3ddc97;
+  --accent-hover: #2cc985;
+  --on-accent: #04140c;
+  --accent-ink: #0d7a50;
+  --accent-soft: #d3f3e4;
+  --danger: #c93434;
   --on-danger: #ffffff;
-  --success: #1a7f37;
+  --success: #0d7a50;
 
   --scrim: rgb(0 0 0 / 0.6);
   --scrim-strong: rgb(0 0 0 / 0.82);
   --on-scrim: #ffffff;
   --player-bg: #000000;
-  --overlay: rgb(20 20 22 / 0.35);
-  --shadow-pop: 0 8px 28px rgb(0 0 0 / 0.16);
+  --overlay: rgb(13 19 17 / 0.35);
+  --shadow-pop: 0 8px 28px rgb(13 19 17 / 0.16);
 }
 
 :root {

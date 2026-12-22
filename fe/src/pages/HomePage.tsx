@@ -13,6 +13,7 @@ import { useCategories } from '../hooks/useCategories'
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
 import { useFeed } from '../hooks/useFeed'
 import { useInfiniteScroll } from '../hooks/useInfiniteScroll'
+import { useSubscriptionVideos } from '../hooks/useSubscriptionVideos'
 import { useLongColumns } from '../hooks/useMediaQuery'
 import { useVideoDeletion } from '../hooks/useVideoDeletion'
 import { usePersistedState } from '../hooks/usePersistedState'
@@ -28,6 +29,8 @@ import './HomePage.css'
 const SEARCH_DELAY_MS = 300
 /** Rows of long videos in each block of the feed. */
 const LONG_ROWS_PER_BLOCK = 3
+/** New videos of the followed channels in the first row. */
+const NEW_FROM_SUBSCRIPTIONS = 16
 /** Long videos left in progress shown in the continue-watching row. */
 const CONTINUE_LIMIT = 20
 /** A row of Shorts comes after every this many blocks of long videos. */
@@ -67,6 +70,7 @@ function HomePage({ query, searchMode, onSearchModeChange, onClearSearch, onPlay
   const watchAgain = useApiResource<Video[]>(
     `/users/${user.id}/watched-videos/finished?limit=${CONTINUE_LIMIT}`,
   )
+  const fromSubscriptions = useSubscriptionVideos({ unwatched: true, limit: NEW_FROM_SUBSCRIPTIONS })
   const { videos, loading, loadingMore, hasMore, error, loadMore, removeVideo } = useFeed({
     query: debouncedQuery,
     category,
@@ -150,6 +154,16 @@ function HomePage({ query, searchMode, onSearchModeChange, onClearSearch, onPlay
         <>
           <VideoSection videos={[]} variant="long" loading onPlay={onPlay} />
         </>
+      )}
+
+      {/* What the followed channels published and the account has not watched: YouTube's first row. */}
+      {!filtered && fromSubscriptions.videos.length > 0 && (
+        <ContinueWatching
+          title={t('home.newFromSubscriptions')}
+          videos={fromSubscriptions.videos}
+          onPlay={onPlay}
+          onDelete={deletion.requestDelete}
+        />
       )}
 
       {blocks.map((block, index) => {

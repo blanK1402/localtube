@@ -2,8 +2,13 @@ import { User } from 'lucide-react'
 import { NavLink, useLocation } from 'react-router'
 
 import { useUser } from '../context/useUser'
+import { useFollowedChannels } from '../hooks/useFollowedChannels'
+import { useChannelsWithNews } from '../hooks/useSubscriptionVideos'
 import { usePreferences } from '../preferences/usePreferences'
+import { avatarUrl } from '../utils/cacheUrl'
+import { channelPagePath } from '../utils/channelUrl'
 import { backOfficeFor } from './backOffice'
+import UserAvatar from './UserAvatar'
 import { SidebarIcon, type SidebarIconName } from './SidebarIcon'
 import './Sidebar.css'
 
@@ -49,11 +54,45 @@ function SidebarLink({ to, end, label, tab, className, iconOnly = false }: Sideb
   )
 }
 
+/** The pages the phone's last tab ("Tú") opens or leads to: the menu, the activity and the tools. */
+const ME_PATHS = ['/menu', '/activity', '/downloads', '/channels', '/management', '/users', '/settings']
+
+/** Followed channels listed in the column; the rest are on the activity page. */
+const CHANNELS_SHOWN = 12
+
 /**
- * The pages the phone's last tab ("Tú") opens or leads to: the menu and the tools. The activity is
- * not here: it has its own tab, and two tabs must never be selected at once.
+ * The followed channels, as YouTube's column lists them: avatar, name and a dot when the channel has
+ * a downloaded video the account has not watched yet. Desktop column only.
  */
-const ME_PATHS = ['/menu', '/downloads', '/channels', '/management', '/users', '/settings']
+function FollowedChannels() {
+  const { t } = usePreferences()
+  const { channels } = useFollowedChannels()
+  const withNews = useChannelsWithNews()
+  if (channels.length === 0) return null
+  // The ones with news first, then by name, as they come.
+  const sorted = [...channels].sort((a, b) => Number(withNews.has(b.channel_id)) - Number(withNews.has(a.channel_id)))
+  return (
+    <>
+      <hr className="sidebar__divider" />
+      <h2 className="sidebar__heading">{t('activity.subscriptions')}</h2>
+      {sorted.slice(0, CHANNELS_SHOWN).map((channel) => (
+        <NavLink
+          key={channel.channel_id}
+          to={channelPagePath(channel.channel_id)}
+          className={({ isActive }) => (isActive ? 'sidebar__item sidebar__item--column sidebar__channel active' : 'sidebar__item sidebar__item--column sidebar__channel')}
+          title={channel.name}
+        >
+          <UserAvatar name={channel.name} avatar={avatarUrl(channel.channel_id)} size={24} />
+          <span className="sidebar__label">{channel.name}</span>
+          {withNews.has(channel.channel_id) && <span className="sidebar__news" aria-label={t('subscriptions.hasNew')} />}
+        </NavLink>
+      ))}
+      {channels.length > CHANNELS_SHOWN && (
+        <SidebarLink to="/activity/subscriptions" label={t('subscriptions.allChannels')} className="sidebar__item--column sidebar__more" />
+      )}
+    </>
+  )
+}
 
 /**
  * Navigation column on the left, next to the page; on phones, the bar at the bottom. Users get
@@ -70,7 +109,13 @@ function Sidebar({ collapsed, hidden = false }: { collapsed: boolean; hidden?: b
     <aside className={['sidebar', collapsed && 'sidebar--mini', hidden && 'sidebar--hidden'].filter(Boolean).join(' ')} aria-label={t('nav.label')}>
       <SidebarLink to="/" end label={t('nav.home')} tab="home" iconOnly={collapsed} />
       <SidebarLink to="/shorts" label={t('nav.shorts')} tab="shorts" iconOnly={collapsed} />
-      <SidebarLink to="/activity" label={t('activity.open')} tab="activity" iconOnly={collapsed} />
+      <SidebarLink to="/subscriptions" label={t('subscriptions.title')} tab="subscriptions" iconOnly={collapsed} />
+      <hr className="sidebar__divider" />
+      {!collapsed && <h2 className="sidebar__heading">{t('nav.me')}</h2>}
+      <SidebarLink to="/activity/watched" label={t('activity.watched')} tab="watched" className="sidebar__item--column" iconOnly={collapsed} />
+      <SidebarLink to="/activity/liked" label={t('activity.liked')} tab="liked" className="sidebar__item--column" iconOnly={collapsed} />
+      <SidebarLink to="/activity/subscriptions" label={t('subscriptions.channels')} tab="channels" className="sidebar__item--column" iconOnly={collapsed} />
+      {!collapsed && <FollowedChannels />}
       {backOffice.length > 0 && <hr className="sidebar__divider" />}
       {backOffice.map(({ to, label }) => (
           <SidebarLink key={to} to={to} label={t(label)} tab={BACK_OFFICE_ICONS[to]} className="sidebar__item--column" iconOnly={collapsed} />

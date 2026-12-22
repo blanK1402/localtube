@@ -82,7 +82,7 @@
   background-color: var(--surface);
 }
 
-/* A yellow dot when something is downloading now. */
+/* A mint dot when something is downloading now. */
 .app__downloads--busy::after {
   content: '';
   position: absolute;
@@ -190,5 +190,33 @@
 
   .app__main--watch {
     padding: 0 0 var(--s-4);
+  }
+}
+
+/* The server has no internet: what is downloaded still plays. A quiet pill in the accent, not a warning. */
+.app__offline {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  height: 34px;
+  padding: 0 var(--s-3);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  color: var(--accent-ink);
+  white-space: nowrap;
+  background-color: var(--accent-soft);
+  border-radius: var(--r-round);
+}
+
+/* Phones: the icon alone, the text is in its tooltip. */
+@media (max-width: 760px) {
+  .app__offline {
+    width: 34px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .app__offline-text {
+    display: none;
   }
 }

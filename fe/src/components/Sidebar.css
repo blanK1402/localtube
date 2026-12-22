@@ -32,6 +32,36 @@
   background-color: var(--surface-2);
 }
 
+/* "Tú" and "Suscripciones": the titles of the column's groups, as YouTube's. */
+.sidebar__heading {
+  margin: 0;
+  padding: var(--s-2) var(--s-3) var(--s-1);
+  font-size: var(--fs-base);
+  font-weight: var(--fw-bold);
+  white-space: nowrap;
+}
+
+/* A followed channel: its avatar in place of an icon, the name cut with an ellipsis, a dot for news. */
+.sidebar__item.sidebar__channel {
+  gap: var(--s-4);
+  color: var(--text);
+}
+
+.sidebar__channel .sidebar__label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar__news {
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  background-color: var(--accent);
+  border-radius: var(--r-round);
+}
+
 /* The phone bar's own link to the activity overview: only on phones (below). It is written with
    `.sidebar__item` too, because `.sidebar__item` (further down) sets `display: flex` and would win
    over a single-class rule, showing the link on the desktop column as well as the dropdown. */
@@ -82,7 +112,7 @@
   font-weight: var(--fw-medium);
   color: var(--text);
   background-color: var(--surface);
-  /* The 3px bar on the left marks the page; the icon turns yellow. */
+  /* The 3px bar on the left marks the page; the icon turns mint. */
   box-shadow: inset 3px 0 0 var(--accent-ink);
 }
 
@@ -122,7 +152,7 @@
     margin-inline: var(--s-2);
   }
 
-  /* The yellow bar of the selected entry would be cut by the narrow pill; the icon already turns yellow. */
+  /* The mint bar of the selected entry would be cut by the narrow pill; the icon already turns mint. */
   .sidebar--mini .sidebar__item.active {
     box-shadow: none;
   }
@@ -159,8 +189,9 @@
     border-top: 1px solid var(--surface-2);
   }
 
-  /* The administrator's entries are in the Menu page on phones; the side column keeps them. */
+  /* The administrator's entries, "Tú" and the channels are in the Menu page on phones; the side column keeps them. */
   .sidebar__item--column,
+  .sidebar__heading,
   .sidebar__divider {
     display: none;
   }

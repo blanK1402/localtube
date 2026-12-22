@@ -112,3 +112,36 @@
   font-size: var(--fs-sm);
   color: var(--text-muted);
 }
+
+/* Under each card: the list's auto download, and when it is on, what it takes and in which quality. */
+.lists__auto {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  margin-top: var(--s-2);
+  padding: var(--s-2) var(--s-3);
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  background-color: var(--surface);
+  border-radius: var(--r-pill);
+}
+
+.lists__auto--on {
+  color: var(--accent-ink);
+  background-color: var(--accent-soft);
+}
+
+.lists__auto-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 32px;
+  cursor: pointer;
+}
+
+.lists__auto-options {
+  display: flex;
+  gap: var(--s-2);
+}

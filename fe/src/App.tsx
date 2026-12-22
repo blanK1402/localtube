@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useState } from 'react'
-import { ArrowLeft, Download, PanelLeftClose, PanelLeftOpen, Search } from 'lucide-react'
+import { ArrowLeft, Download, PanelLeftClose, PanelLeftOpen, Search, WifiOff } from 'lucide-react'
 import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router'
 
 import AdminRoute from './components/AdminRoute'
@@ -15,11 +15,13 @@ import { ACTIVITY_LISTS } from './pages/activityLists'
 import MenuPage from './pages/MenuPage'
 import NotFoundPage from './pages/NotFoundPage'
 import ShortsPage from './pages/ShortsPage'
+import SubscriptionsPage from './pages/SubscriptionsPage'
 import HomePage from './pages/HomePage'
 import WatchRoute, { SHORTS_PATH, VIDEO_PARAM, WATCH_PATH } from './pages/WatchRoute'
 import MiniPlayer from './player/MiniPlayer'
 import { useMiniPlayerActions } from './player/useMiniPlayer'
 import { useActiveDownloads } from './hooks/useActiveDownloads'
+import { useConnectivity } from './hooks/useConnectivity'
 import { usePersistedState } from './hooks/usePersistedState'
 import { useUser } from './context/useUser'
 import { usePreferences } from './preferences/usePreferences'
@@ -70,6 +72,7 @@ function App() {
   // On a phone the search is a button that turns the header into the search field.
   const searching = searchOpen && searchable
   const downloading = useActiveDownloads(isAdmin)
+  const online = useConnectivity()
 
   const openVideo = useCallback(
     (video: Video) => {
@@ -126,6 +129,12 @@ function App() {
         )}
         {searchable && <SearchBar value={query} onChange={setQuery} autoFocus={searching} />}
         <div className="app__account">
+          {!online && (
+            <span className="app__offline" role="status" title={t('offline.hint')}>
+              <WifiOff size={16} strokeWidth={2} aria-hidden="true" />
+              <span className="app__offline-text">{t('offline.label')}</span>
+            </span>
+          )}
           {searchable && (
             <button type="button" className="app__search-open" aria-label={t('search.open')} onClick={() => setSearchOpen(true)}>
               <Search size={22} strokeWidth={1.8} aria-hidden="true" />
@@ -169,6 +178,7 @@ function App() {
                 element={<WatchRoute onPlay={openVideo} searchMode={searchMode} />}
               />
               <Route path="/menu" element={<MenuPage />} />
+              <Route path="/subscriptions" element={<SubscriptionsPage onPlay={openVideo} />} />
               <Route path="/activity" element={<Navigate to={`/activity/${ACTIVITY_LISTS[0].path}`} replace />} />
               {ACTIVITY_LISTS.map((list) => (
                 <Route key={list.path} path={`/activity/${list.path}`} element={list.page(openVideo)} />

@@ -60,6 +60,7 @@ class Video {
     required this.title,
     required this.url,
     required this.format,
+    this.channelPk,
     this.channelId,
     this.channelTitle,
     this.duration,
@@ -76,6 +77,7 @@ class Video {
         title: json['title'] as String? ?? '',
         url: json['url'] as String? ?? '',
         format: json['format'] as String? ?? 'video',
+        channelPk: _int(json['channel_pk']),
         channelId: json['channel_id'] as String?,
         channelTitle: json['channel_title'] as String?,
         duration: _int(json['duration_seconds']),
@@ -91,6 +93,10 @@ class Video {
   final String title;
   final String url;
   final String format;
+
+  /// The channel's id in the database, for following it.
+  final int? channelPk;
+
   /// The channel's YouTube id (`UC…`).
   final String? channelId;
   final String? channelTitle;
@@ -161,14 +167,35 @@ class DownloadOptions {
 
 /// A stored channel, as the download screens list it.
 class Channel {
-  Channel({required this.id, required this.channelId, required this.name, this.videoCount = 0});
+  Channel({
+    required this.id,
+    required this.channelId,
+    required this.name,
+    this.videoCount = 0,
+    this.likeCount = 0,
+    this.subscribed = false,
+    this.hasBanner = false,
+  });
 
   factory Channel.fromJson(Map<String, dynamic> json) => Channel(
         id: json['id'] as int,
         channelId: json['channel_id'] as String? ?? '',
         name: json['name'] as String? ?? '',
         videoCount: _int(json['video_count']) ?? 0,
+        likeCount: _int(json['like_count']) ?? 0,
+        subscribed: json['subscribed'] as bool? ?? false,
+        hasBanner: (json['channel_banner'] as String?)?.isNotEmpty ?? false,
       );
+
+  /// Videos of the channel the account likes (`GET /channels?user_id=` only).
+  final int likeCount;
+
+  /// Whether the account follows the channel (`GET /channels?user_id=` only).
+  final bool subscribed;
+  final bool hasBanner;
+
+  /// The banner as the server keeps it.
+  String get banner => '/cache/banners/$channelId.jpg';
 
   final int id;
 

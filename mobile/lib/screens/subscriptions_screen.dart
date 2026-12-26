@@ -6,11 +6,12 @@ import '../state/session.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/video_card.dart';
+import 'channel_screen.dart';
 import 'videos_screen.dart';
 
 /// Suscripciones, as YouTube's tab: the followed channels in a row on top (a dot for the ones with
 /// unwatched videos), then their downloaded videos, newest published first. Tapping a channel
-/// keeps only its videos.
+/// keeps only its videos, with a link to its page.
 class SubscriptionsScreen extends StatefulWidget {
   const SubscriptionsScreen({super.key});
 
@@ -139,6 +140,25 @@ class _SubscriptionsScreenState extends State<SubscriptionsScreen> with Automati
                         ),
                       );
                     },
+                  ),
+                ),
+              ),
+            if (_only != null && sorted != null)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 8, 4),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          sorted.firstWhere((channel) => channel.channelId == _only, orElse: () => sorted.first).name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                      TextButton(onPressed: () => openChannel(context, _only!), child: const Text('Ver canal')),
+                    ],
                   ),
                 ),
               ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../api/models.dart';
+import '../screens/channel_screen.dart';
 import '../screens/player_screen.dart';
 import '../state/session.dart';
 import '../theme.dart';
@@ -159,7 +160,15 @@ class VideoCard extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Avatar(url: video.channelAvatar, name: video.channelTitle ?? ''),
+                // The avatar opens the channel, as on YouTube.
+                Semantics(
+                  button: true,
+                  label: 'Canal ${video.channelTitle ?? ''}',
+                  child: GestureDetector(
+                    onTap: video.channelId == null ? null : () => openChannel(context, video.channelId!, name: video.channelTitle),
+                    child: Avatar(url: video.channelAvatar, name: video.channelTitle ?? ''),
+                  ),
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -393,6 +402,49 @@ class ShortsShelf extends StatelessWidget {
         const Divider(height: 1, thickness: 4, color: Palette.surface),
         const SizedBox(height: 8),
       ],
+    );
+  }
+}
+
+/// A video in one compact row, as YouTube lists a channel's videos and the ones under the player:
+/// the picture on the left, the title and "canal · vistas · hace" on the right.
+class VideoRow extends StatelessWidget {
+  const VideoRow({super.key, required this.video, this.showChannel = true, this.onTap});
+
+  final Video video;
+  final bool showChannel;
+
+  /// Instead of opening the player (the watch page plays the next video in place).
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final meta = [if (showChannel) video.channelTitle ?? '', formatViews(video.viewCount), timeAgo(video.publishedAt)]
+        .where((part) => part.isNotEmpty)
+        .join(' · ');
+    return InkWell(
+      onTap: onTap ?? () => playVideo(context, video),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(width: 160, child: Thumb(video: video, radius: 8)),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(video.title, maxLines: 2, overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, height: 1.3)),
+                  const SizedBox(height: 4),
+                  Text(meta, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: Palette.textMuted)),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

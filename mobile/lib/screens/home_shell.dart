@@ -28,7 +28,10 @@ class _HomeShellState extends State<HomeShell> {
         icon: Icons.home_outlined,
         selected: Icons.home,
         label: 'Inicio',
-        page: VideosScreen(onOpenSubscriptions: () => setState(() => _index = 2)),
+        page: VideosScreen(
+          onOpenSubscriptions: () => setState(() => _index = 2),
+          onOpenShorts: () => setState(() => _index = 1),
+        ),
       ),
       (icon: Icons.smart_display_outlined, selected: Icons.smart_display, label: 'Shorts', page: const ShortsScreen()),
       (icon: Icons.subscriptions_outlined, selected: Icons.subscriptions, label: 'Suscripciones', page: const SubscriptionsScreen()),

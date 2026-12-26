@@ -89,10 +89,13 @@ class AppTitle extends StatelessWidget {
 /// Inicio: what is new from the followed channels, what was left halfway, then the account's feed
 /// (unwatched videos, mixed by channel), as YouTube's home. The search turns the bar into a field.
 class VideosScreen extends StatefulWidget {
-  const VideosScreen({super.key, this.onOpenSubscriptions});
+  const VideosScreen({super.key, this.onOpenSubscriptions, this.onOpenShorts});
 
   /// Goes to the Suscripciones tab ("Ver todo" of the first row).
   final VoidCallback? onOpenSubscriptions;
+
+  /// Goes to the Shorts tab ("Ver todo" of the Shorts shelf).
+  final VoidCallback? onOpenShorts;
 
   @override
   State<VideosScreen> createState() => _VideosScreenState();
@@ -104,6 +107,10 @@ class _VideosScreenState extends State<VideosScreen> {
   final _videos = <Video>[];
   final _continue = <Video>[];
   final _fresh = <Video>[];
+  final _shorts = <Video>[];
+
+  /// The Shorts shelf goes after this many videos of the feed, as YouTube's.
+  static const _shelfAfter = 2;
   final _scroll = ScrollController();
   final _searchField = TextEditingController();
   bool _searching = false;
@@ -147,6 +154,13 @@ class _VideosScreenState extends State<VideosScreen> {
       'format': 'video',
       'sort': 'date',
       'limit': '16',
+    }));
+    unawaited(_loadRow(_shorts, '/videos/feed', {
+      'user_id': '$userId',
+      'format': 'short',
+      'status': 'ready',
+      'seed': '$_seed',
+      'limit': '20',
     }));
     await _more();
   }
@@ -249,7 +263,12 @@ class _VideosScreenState extends State<VideosScreen> {
             if (home && _continue.isNotEmpty) SliverToBoxAdapter(child: VideoRail(title: 'Seguir viendo', videos: _continue)),
             if (home && (_fresh.isNotEmpty || _continue.isNotEmpty)) const SliverToBoxAdapter(child: SectionTitle('Para ti')),
             if (!home) const SliverToBoxAdapter(child: SizedBox(height: 8)),
-            VideoFeedSliver(videos: _videos, badgeFor: _badge),
+            if (home && _shorts.isNotEmpty) ...[
+              VideoFeedSliver(videos: _videos.take(_shelfAfter).toList(), badgeFor: _badge),
+              SliverToBoxAdapter(child: ShortsShelf(videos: _shorts, onMore: widget.onOpenShorts)),
+              VideoFeedSliver(videos: _videos.skip(_shelfAfter).toList(), badgeFor: _badge),
+            ] else
+              VideoFeedSliver(videos: _videos, badgeFor: _badge),
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.all(24),

@@ -351,3 +351,48 @@ class ShortsGridSliver extends StatelessWidget {
         ),
       );
 }
+
+/// YouTube's Shorts shelf in the home: a "Shorts" heading and a sideways row of vertical tiles.
+class ShortsShelf extends StatelessWidget {
+  const ShortsShelf({super.key, required this.videos, this.onMore});
+
+  final List<Video> videos;
+
+  /// Goes to the Shorts tab.
+  final VoidCallback? onMore;
+
+  @override
+  Widget build(BuildContext context) {
+    // Two tiles and a bit of the third on a phone, so the row reads as one that scrolls.
+    final width = (MediaQuery.sizeOf(context).width / 2.3).clamp(140.0, 200.0);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 4, 8),
+          child: Row(
+            children: [
+              const Icon(Icons.smart_display, color: Palette.accent, size: 26),
+              const SizedBox(width: 8),
+              const Expanded(child: Text('Shorts', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600))),
+              if (onMore != null) TextButton(onPressed: onMore, child: const Text('Ver todo')),
+            ],
+          ),
+        ),
+        SizedBox(
+          height: width * 16 / 9,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            itemCount: videos.length,
+            separatorBuilder: (_, _) => const SizedBox(width: 8),
+            itemBuilder: (context, index) => SizedBox(width: width, child: ShortTile(video: videos[index])),
+          ),
+        ),
+        const SizedBox(height: 16),
+        const Divider(height: 1, thickness: 4, color: Palette.surface),
+        const SizedBox(height: 8),
+      ],
+    );
+  }
+}

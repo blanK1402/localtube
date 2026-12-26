@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:media_kit/media_kit.dart' show Player;
 import 'package:player_kit/player_kit.dart';
 import 'package:provider/provider.dart';
 
@@ -26,19 +27,52 @@ class PlayRequest {
 Future<void> openPlayer(BuildContext context, PlayRequest request) =>
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => PlayerScreen(request: request)));
 
-/// The player of player-kit (the web's, on media_kit) with LocalTube's colours: from the server or
-/// from the phone, where the account left it, saved every 10 s and on leaving; administrators can
-/// look up subtitles on OpenSubtitles.
-class PlayerScreen extends StatefulWidget {
+/// The player on a page of its own, for what has no watch page: the Shorts and what is kept on the
+/// phone.
+class PlayerScreen extends StatelessWidget {
   const PlayerScreen({super.key, required this.request});
 
   final PlayRequest request;
 
   @override
-  State<PlayerScreen> createState() => _PlayerScreenState();
+  Widget build(BuildContext context) => Scaffold(
+        backgroundColor: Colors.black,
+        body: PlaybackView(request: request, showTitle: true, onBack: () => Navigator.maybePop(context)),
+      );
 }
 
-class _PlayerScreenState extends State<PlayerScreen> {
+/// The player of player-kit (the web's, on media_kit) with LocalTube's colours: from the server or
+/// from the phone, where the account left it, saved every 10 s and on leaving; administrators can
+/// look up subtitles on OpenSubtitles.
+class PlaybackView extends StatefulWidget {
+  const PlaybackView({
+    super.key,
+    required this.request,
+    this.showTitle = false,
+    this.onBack,
+    this.backIcon = Icons.arrow_back,
+    this.compact = false,
+    this.onEnded,
+    this.onPlayer,
+  });
+
+  final PlayRequest request;
+
+  /// The title and channel over the video (the watch page writes them under it instead).
+  final bool showTitle;
+  final VoidCallback? onBack;
+  final IconData backIcon;
+
+  /// Only the picture, for the mini player.
+  final bool compact;
+  final VoidCallback? onEnded;
+  final void Function(Player player)? onPlayer;
+
+  @override
+  State<PlaybackView> createState() => _PlaybackViewState();
+}
+
+class _PlaybackViewState extends State<PlaybackView> {
   late final Api _api;
   late final int? _userId;
   late final bool _admin;
@@ -142,27 +176,29 @@ class _PlayerScreenState extends State<PlayerScreen> {
   @override
   Widget build(BuildContext context) {
     final source = _source;
-    return Scaffold(
-      backgroundColor: Colors.black,
-      body: source == null
-          ? const Center(child: CircularProgressIndicator())
-          : KitPlayer(
-              source: source,
-              startAt: _start,
-              title: _request.title,
-              caption: [?_request.subtitle, if (_offline) 'En el móvil'].join('  ·  '),
-              preferredSubtitle: 'es',
-              subtitles: _subtitleService,
-              theme: const PlayerKitTheme(
-                accent: Palette.accent,
-                onAccent: Palette.onAccent,
-                muted: Palette.textMuted,
-                danger: Palette.danger,
-                fontFamily: 'Rubik',
-              ),
-              onProgress: (position, _) => _position = position,
-              onBack: () => Navigator.maybePop(context),
-            ),
+    if (source == null) {
+      return const ColoredBox(color: Colors.black, child: Center(child: CircularProgressIndicator()));
+    }
+    return KitPlayer(
+      source: source,
+      startAt: _start,
+      title: widget.showTitle ? _request.title : null,
+      caption: widget.showTitle ? [?_request.subtitle, if (_offline) 'En el móvil'].join('  ·  ') : null,
+      preferredSubtitle: 'es',
+      subtitles: _subtitleService,
+      theme: const PlayerKitTheme(
+        accent: Palette.accent,
+        onAccent: Palette.onAccent,
+        muted: Palette.textMuted,
+        danger: Palette.danger,
+        fontFamily: 'Rubik',
+      ),
+      onProgress: (position, _) => _position = position,
+      onEnded: widget.onEnded,
+      onBack: widget.onBack,
+      backIcon: widget.backIcon,
+      compact: widget.compact,
+      onPlayer: widget.onPlayer,
     );
   }
 }

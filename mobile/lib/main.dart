@@ -5,8 +5,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'screens/home_shell.dart';
 import 'screens/login_screen.dart';
+import 'screens/watch_screen.dart';
 import 'state/device_library.dart';
 import 'state/session.dart';
+import 'state/watch.dart';
 import 'theme.dart';
 
 Future<void> main() async {
@@ -21,6 +23,7 @@ Future<void> main() async {
       providers: [
         ChangeNotifierProvider.value(value: session),
         ChangeNotifierProvider.value(value: device),
+        ChangeNotifierProvider(create: (_) => WatchController()),
       ],
       child: const LocalTubeApp(),
     ),
@@ -43,8 +46,12 @@ class LocalTubeApp extends StatelessWidget {
     } else {
       home = const LoginScreen();
     }
+    // Signed out: nothing keeps playing.
+    if (!session.signedIn) WidgetsBinding.instance.addPostFrameCallback((_) => context.read<WatchController>().close());
     return MaterialApp(
       title: 'LocalTube',
+      navigatorKey: rootNavigatorKey,
+      builder: (context, child) => WatchLayer(child: child!),
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
       darkTheme: buildTheme(),

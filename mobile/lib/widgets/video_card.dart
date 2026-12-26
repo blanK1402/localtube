@@ -5,6 +5,7 @@ import '../api/models.dart';
 import '../screens/channel_screen.dart';
 import '../screens/player_screen.dart';
 import '../state/session.dart';
+import '../state/watch.dart';
 import '../theme.dart';
 import 'common.dart';
 import 'keep_button.dart';
@@ -32,11 +33,17 @@ String timeAgo(DateTime? date) {
   return unit(diff.inDays ~/ 365, 'año', 'años');
 }
 
-/// Opens a video of the server in the player.
-void playVideo(BuildContext context, Video video) => openPlayer(
-      context,
-      PlayRequest(kind: 'video', id: video.id, title: video.title, subtitle: video.channelTitle),
-    );
+/// Opens a video of the server: a long one on the watch page, a Short on a player of its own (the
+/// watch page pauses meanwhile).
+void playVideo(BuildContext context, Video video) {
+  final watch = context.read<WatchController>();
+  if (video.isShort) {
+    watch.pause();
+    openPlayer(context, watchRequest(video));
+    return;
+  }
+  watch.play(watchRequest(video), video: video);
+}
 
 /// A channel's round avatar from the server's cache, or its initial when it has none.
 class Avatar extends StatelessWidget {

@@ -65,6 +65,7 @@ class Video {
     this.channelTitle,
     this.duration,
     this.viewCount,
+    this.likeCount,
     this.publishedAt,
     this.downloadStatus,
     this.description,
@@ -82,6 +83,7 @@ class Video {
         channelTitle: json['channel_title'] as String?,
         duration: _int(json['duration_seconds']),
         viewCount: _int(json['view_count']),
+        likeCount: _int(json['like_count']),
         publishedAt: DateTime.tryParse(json['published_at'] as String? ?? ''),
         downloadStatus: json['download_status'] as String?,
         description: json['description'] as String?,
@@ -102,6 +104,9 @@ class Video {
   final String? channelTitle;
   final int? duration;
   final int? viewCount;
+
+  /// Likes on YouTube when it was stored.
+  final int? likeCount;
 
   /// The thumbnail the server keeps (`/cache/thumbnails/<id>.jpg`), as the web uses it: it loads
   /// without internet. The API sends no thumbnail field of its own.

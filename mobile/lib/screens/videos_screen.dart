@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -85,8 +86,8 @@ class AppTitle extends StatelessWidget {
       );
 }
 
-/// Inicio: what is new from the followed channels, what was left halfway, then every downloaded
-/// video, newest first, as YouTube's home. The search turns the bar into a field.
+/// Inicio: what is new from the followed channels, what was left halfway, then the account's feed
+/// (unwatched videos, mixed by channel), as YouTube's home. The search turns the bar into a field.
 class VideosScreen extends StatefulWidget {
   const VideosScreen({super.key, this.onOpenSubscriptions});
 
@@ -112,6 +113,9 @@ class _VideosScreenState extends State<VideosScreen> {
   String? _error;
   Timer? _debounce;
 
+  /// The order of the feed: the same through its pages, a new one on each refresh.
+  int _seed = Random().nextInt(1 << 31);
+
   @override
   void initState() {
     super.initState();
@@ -133,6 +137,7 @@ class _VideosScreenState extends State<VideosScreen> {
     _videos.clear();
     _end = false;
     _error = null;
+    _seed = Random().nextInt(1 << 31);
     final userId = context.read<Session>().user!.id;
     unawaited(_loadRow(_continue, '/users/$userId/watched-videos/continue', {'limit': '12'}));
     unawaited(_loadRow(_fresh, '/videos', {
@@ -162,14 +167,15 @@ class _VideosScreenState extends State<VideosScreen> {
     setState(() => _loading = true);
     final api = context.read<Session>().api;
     try {
-      final list = await api.get('/videos', query: {
+      // The home is the account's feed, as YouTube's: unwatched videos mixed at random, weighted by
+      // how much each channel is watched, so one channel's batch of downloads does not fill a screen.
+      // A search lists by relevance, Shorts included.
+      final list = await api.get(_query.isEmpty ? '/videos/feed' : '/videos', query: {
         'status': 'ready',
-        // A search finds Shorts too; the feed is long videos, the Shorts have their tab.
-        if (_query.isEmpty) 'format': 'video',
-        'sort': _query.isEmpty ? 'newest' : 'relevance',
+        if (_query.isEmpty) ...{'format': 'video', 'user_id': '${context.read<Session>().user!.id}', 'seed': '$_seed'},
+        if (_query.isNotEmpty) ...{'sort': 'relevance', 'q': _query},
         'limit': '$_page',
         'skip': '${_videos.length}',
-        if (_query.isNotEmpty) 'q': _query,
       }) as List;
       if (!mounted) return;
       setState(() {
@@ -241,7 +247,7 @@ class _VideosScreenState extends State<VideosScreen> {
                 child: VideoRail(title: 'Nuevo de tus suscripciones', videos: _fresh, badge: 'NUEVO', onMore: widget.onOpenSubscriptions),
               ),
             if (home && _continue.isNotEmpty) SliverToBoxAdapter(child: VideoRail(title: 'Seguir viendo', videos: _continue)),
-            if (home && (_fresh.isNotEmpty || _continue.isNotEmpty)) const SliverToBoxAdapter(child: SectionTitle('Todos tus videos')),
+            if (home && (_fresh.isNotEmpty || _continue.isNotEmpty)) const SliverToBoxAdapter(child: SectionTitle('Para ti')),
             if (!home) const SliverToBoxAdapter(child: SizedBox(height: 8)),
             VideoFeedSliver(videos: _videos, badgeFor: _badge),
             SliverToBoxAdapter(
@@ -252,7 +258,7 @@ class _VideosScreenState extends State<VideosScreen> {
                     : _error != null
                         ? CenteredMessage(_error!, icon: Icons.cloud_off_outlined, action: FilledButton(onPressed: _reload, child: const Text('Reintentar')))
                         : _videos.isEmpty
-                            ? CenteredMessage(home ? 'No hay videos descargados.' : 'Nada coincide con «$_query».',
+                            ? CenteredMessage(home ? 'Ya viste todo lo descargado. Lo nuevo aparecerá aquí.' : 'Nada coincide con «$_query».',
                                 icon: home ? Icons.video_library_outlined : Icons.search_off)
                             : const SizedBox.shrink(),
               ),

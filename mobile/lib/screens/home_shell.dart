@@ -34,7 +34,7 @@ class _HomeShellState extends State<HomeShell> {
           onOpenShorts: () => setState(() => _index = 1),
         ),
       ),
-      (icon: Icons.smart_display_outlined, selected: Icons.smart_display, label: 'Shorts', page: const ShortsScreen()),
+      (icon: Icons.smart_display_outlined, selected: Icons.smart_display, label: 'Shorts', page: ShortsScreen(active: _index == 1)),
       (icon: Icons.subscriptions_outlined, selected: Icons.subscriptions, label: 'Suscripciones', page: const SubscriptionsScreen()),
       if (user.isAdmin)
         (icon: Icons.download_outlined, selected: Icons.download, label: 'Descargas', page: const DownloadsScreen()),

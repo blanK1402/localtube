@@ -6,6 +6,7 @@ import '../state/session.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/video_card.dart';
+import 'shorts_screen.dart';
 
 /// Opens a channel's page by its YouTube id (`UC…`); `name` shows while it loads.
 Future<void> openChannel(BuildContext context, String channelId, {String? name}) => Navigator.of(context).push(
@@ -177,7 +178,7 @@ class _ChannelScreenState extends State<ChannelScreen> {
                     crossAxisSpacing: 4,
                   ),
                   itemCount: _videos.length,
-                  itemBuilder: (context, index) => ShortTile(video: _videos[index]),
+                  itemBuilder: (context, index) => ShortTile(video: _videos[index], onTap: () => openShorts(context, _videos, index)),
                 ),
               )
             else

@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import '../api/api.dart';
 import '../state/device_library.dart';
 import '../state/session.dart';
+import '../state/watch.dart';
 import '../theme.dart';
 
 /// What to play: a downloaded YouTube video (`video`), by its id on the server. When the phone
@@ -24,8 +25,11 @@ class PlayRequest {
   String get filePath => kind == 'local' ? '/local-videos/$id/file' : '/videos/$id/file';
 }
 
-Future<void> openPlayer(BuildContext context, PlayRequest request) =>
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => PlayerScreen(request: request)));
+/// Plays on a page of its own; the watch page, if one is open, pauses meanwhile.
+Future<void> openPlayer(BuildContext context, PlayRequest request) {
+  context.read<WatchController>().pause();
+  return Navigator.of(context).push(MaterialPageRoute(builder: (_) => PlayerScreen(request: request)));
+}
 
 /// The player on a page of its own, for what has no watch page: the Shorts and what is kept on the
 /// phone.

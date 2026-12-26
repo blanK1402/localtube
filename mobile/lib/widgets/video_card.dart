@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../api/models.dart';
 import '../screens/channel_screen.dart';
 import '../screens/player_screen.dart';
+import '../screens/shorts_screen.dart';
 import '../state/session.dart';
 import '../state/watch.dart';
 import '../theme.dart';
@@ -33,13 +34,12 @@ String timeAgo(DateTime? date) {
   return unit(diff.inDays ~/ 365, 'año', 'años');
 }
 
-/// Opens a video of the server: a long one on the watch page, a Short on a player of its own (the
+/// Opens a video of the server: a long one on the watch page, a Short in the Shorts viewer (the
 /// watch page pauses meanwhile).
 void playVideo(BuildContext context, Video video) {
   final watch = context.read<WatchController>();
   if (video.isShort) {
-    watch.pause();
-    openPlayer(context, watchRequest(video));
+    openShorts(context, [video], 0);
     return;
   }
   watch.play(watchRequest(video), video: video);
@@ -267,15 +267,18 @@ class VideoRail extends StatelessWidget {
 
 /// A Short: the vertical picture with its title over the bottom.
 class ShortTile extends StatelessWidget {
-  const ShortTile({super.key, required this.video});
+  const ShortTile({super.key, required this.video, this.onTap});
 
   final Video video;
+
+  /// Instead of opening this Short alone (a row opens the viewer on its whole list).
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final api = context.read<Session>().api;
     return InkWell(
-      onTap: () => playVideo(context, video),
+      onTap: onTap ?? () => playVideo(context, video),
       borderRadius: BorderRadius.circular(12),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(12),
@@ -346,28 +349,6 @@ class VideoFeedSliver extends StatelessWidget {
   }
 }
 
-/// Shorts in a grid of vertical tiles, two on a phone.
-class ShortsGridSliver extends StatelessWidget {
-  const ShortsGridSliver({super.key, required this.videos});
-
-  final List<Video> videos;
-
-  @override
-  Widget build(BuildContext context) => SliverPadding(
-        padding: const EdgeInsets.all(12),
-        sliver: SliverGrid.builder(
-          gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-            maxCrossAxisExtent: 220,
-            childAspectRatio: 9 / 16,
-            mainAxisSpacing: 8,
-            crossAxisSpacing: 8,
-          ),
-          itemCount: videos.length,
-          itemBuilder: (context, index) => ShortTile(video: videos[index]),
-        ),
-      );
-}
-
 /// YouTube's Shorts shelf in the home: a "Shorts" heading and a sideways row of vertical tiles.
 class ShortsShelf extends StatelessWidget {
   const ShortsShelf({super.key, required this.videos, this.onMore});
@@ -402,7 +383,10 @@ class ShortsShelf extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             itemCount: videos.length,
             separatorBuilder: (_, _) => const SizedBox(width: 8),
-            itemBuilder: (context, index) => SizedBox(width: width, child: ShortTile(video: videos[index])),
+            itemBuilder: (context, index) => SizedBox(
+              width: width,
+              child: ShortTile(video: videos[index], onTap: () => openShorts(context, videos, index)),
+            ),
           ),
         ),
         const SizedBox(height: 16),

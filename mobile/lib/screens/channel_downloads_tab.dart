@@ -115,10 +115,34 @@ class _ChannelDownloadsTabState extends State<ChannelDownloadsTab> with Automati
     }
     final byId = {for (final channel in channels) channel.id: channel};
     final chosen = [for (final id in _selected) ?byId[id]];
-    return RefreshIndicator(
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      // The button stays at hand at the bottom, whatever the scroll.
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+          decoration: const BoxDecoration(color: Palette.bg, border: Border(top: BorderSide(color: Palette.surface2))),
+          child: SizedBox(
+            height: 48,
+            child: FilledButton.icon(
+              onPressed: _selected.isEmpty || _busy ? null : _start,
+              icon: _busy
+                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Icon(Icons.download),
+              label: Text(_busy
+                  ? 'Buscando videos…'
+                  : _selected.isEmpty
+                      ? 'Elige canales para descargar'
+                      : 'Descargar de ${_selected.length} ${_selected.length == 1 ? 'canal' : 'canales'}'),
+            ),
+          ),
+        ),
+      ),
+      body: RefreshIndicator(
       onRefresh: _load,
       child: ListView(
-        padding: const EdgeInsets.only(bottom: 32),
+        padding: const EdgeInsets.only(bottom: 24),
         children: [
           if (_lists.isNotEmpty) ...[
             const SectionTitle('Desde una lista'),
@@ -130,11 +154,11 @@ class _ChannelDownloadsTabState extends State<ChannelDownloadsTab> with Automati
                 children: [
                   for (final list in _lists)
                     Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: ChoiceChip(
-                        label: Text('${list.name} · ${list.channelIds.length}'),
+                      padding: const EdgeInsets.only(right: 8, top: 3, bottom: 3),
+                      child: FilterPill(
+                        label: '${list.name} · ${list.channelIds.length}',
                         selected: _listId == list.id,
-                        onSelected: (_) => _pickList(list),
+                        onTap: () => _pickList(list),
                       ),
                     ),
                 ],
@@ -158,14 +182,38 @@ class _ChannelDownloadsTabState extends State<ChannelDownloadsTab> with Automati
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 children: [
                   for (final channel in chosen)
-                    SizedBox(
-                      width: 72,
-                      child: Column(
-                        children: [
-                          ChannelAvatar(channel, size: 44),
-                          const SizedBox(height: 4),
-                          Text(channel.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11)),
-                        ],
+                    Tooltip(
+                      message: 'Quitar ${channel.name}',
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: () => setState(() {
+                          _selected = {..._selected}..remove(channel.id);
+                          _listId = null;
+                        }),
+                        child: SizedBox(
+                          width: 72,
+                          child: Column(
+                            children: [
+                              Stack(
+                                clipBehavior: Clip.none,
+                                children: [
+                                  ChannelAvatar(channel, size: 44),
+                                  Positioned(
+                                    right: -4,
+                                    top: -4,
+                                    child: Container(
+                                      decoration: const BoxDecoration(color: Palette.surface3, shape: BoxShape.circle),
+                                      padding: const EdgeInsets.all(2),
+                                      child: const Icon(Icons.close, size: 12, color: Palette.text),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 4),
+                              Text(channel.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11)),
+                            ],
+                          ),
+                        ),
                       ),
                     ),
                 ],
@@ -227,16 +275,6 @@ class _ChannelDownloadsTabState extends State<ChannelDownloadsTab> with Automati
               ),
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-            child: FilledButton.icon(
-              onPressed: _selected.isEmpty || _busy ? null : _start,
-              icon: _busy
-                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Icon(Icons.download),
-              label: Text(_busy ? 'Buscando videos…' : 'Descargar de ${_selected.length} canales'),
-            ),
-          ),
           if (_result != null) ...[
             const SectionTitle('Resultado'),
             for (final item in _result!)
@@ -250,6 +288,7 @@ class _ChannelDownloadsTabState extends State<ChannelDownloadsTab> with Automati
               ),
           ],
         ],
+      ),
       ),
     );
   }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme.dart';
 import 'auto_downloads_tab.dart';
 import 'channel_downloads_tab.dart';
 import 'yt_downloads_tab.dart';
@@ -16,7 +17,14 @@ class DownloadsScreen extends StatelessWidget {
           appBar: AppBar(
             title: const Text('Descargas'),
             bottom: const TabBar(
-              tabs: [Tab(text: 'Cola'), Tab(text: 'De canales'), Tab(text: 'Automáticas')],
+              tabs: [
+                Tab(icon: Icon(Icons.downloading, size: 20), text: 'Cola', iconMargin: EdgeInsets.only(bottom: 2)),
+                Tab(icon: Icon(Icons.subscriptions_outlined, size: 20), text: 'De canales', iconMargin: EdgeInsets.only(bottom: 2)),
+                Tab(icon: Icon(Icons.autorenew, size: 20), text: 'Automáticas', iconMargin: EdgeInsets.only(bottom: 2)),
+              ],
+              labelColor: Palette.text,
+              unselectedLabelColor: Palette.textMuted,
+              indicatorColor: Palette.accent,
             ),
           ),
           body: const TabBarView(children: [YtDownloadsTab(), ChannelDownloadsTab(), AutoDownloadsTab()]),

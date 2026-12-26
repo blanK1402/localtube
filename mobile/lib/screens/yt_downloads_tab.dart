@@ -122,148 +122,291 @@ class _YtDownloadsTabState extends State<YtDownloadsTab> with AutomaticKeepAlive
     if (added == true) await _loadList();
   }
 
+  Future<void> _retryFailed() => _act(() => _api.post('/downloads/retry-all'), done: 'En cola otra vez');
+
+  Future<void> _discardFailed(List<int> ids) async {
+    if (await confirm(context, 'Quitar ${ids.length} fallidas', body: 'Salen de las descargas; se pueden volver a pedir.', action: 'Quitar')) {
+      await _act(() => _api.post('/downloads/discard-failed', {'ids': ids}), done: 'Fallidas quitadas');
+    }
+  }
+
+  Future<void> _emptyQueue(List<int> ids) async {
+    if (await confirm(context, 'Vaciar la cola', body: 'Se cancelan ${ids.length} descargas y se borran sus archivos a medias.', action: 'Vaciar', danger: true)) {
+      await _act(() => _api.post('/downloads/cancel', {'ids': ids}), done: 'Cola vacía');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     super.build(context);
     final all = _videos;
-    final failed = all?.where((video) => video.downloadStatus == 'failed').length ?? 0;
     final counts = <String, int>{};
     for (final video in all ?? const <Video>[]) {
       counts.update(video.downloadStatus ?? '', (n) => n + 1, ifAbsent: () => 1);
     }
+    final failed = counts['failed'] ?? 0;
     // A status with nothing left shows every download again.
     final filter = (counts[_filter] ?? 0) > 0 ? _filter : null;
     final videos = filter == null ? all : all?.where((video) => video.downloadStatus == filter).toList();
+    // Running first, then waiting, paused and failed, as the queue goes.
+    const order = {'downloading': 0, 'queued': 1, 'paused': 2, 'failed': 3};
+    videos?.sort((a, b) => (order[a.downloadStatus] ?? 9).compareTo(order[b.downloadStatus] ?? 9));
     final activeIds = [for (final video in all ?? const <Video>[]) if (video.active) video.id];
     final failedIds = [for (final video in all ?? const <Video>[]) if (video.downloadStatus == 'failed') video.id];
-    return RefreshIndicator(
-      onRefresh: _reload,
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.only(bottom: 24),
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-            child: Panel(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Column(
-                children: [
-                  ListTile(
-                    leading: const Icon(Icons.layers_outlined),
-                    title: const Text('Descargas a la vez'),
-                    trailing: Text('${_options?.workers ?? '—'}', style: const TextStyle(fontSize: 16)),
-                    onTap: _options == null ? null : _setWorkers,
-                  ),
-                  ListTile(
-                    leading: const Icon(Icons.speed),
-                    title: const Text('Velocidad de cada una'),
-                    trailing: Text(
-                      _options == null ? '—' : (_options!.speedLimit == 0 ? 'Sin límite' : '${_options!.speedLimit} KB/s'),
-                      style: const TextStyle(fontSize: 16),
+    final running = (counts['downloading'] ?? 0) + (counts['queued'] ?? 0);
+    final paused = counts['paused'] ?? 0;
+    final speed = _progress.values.fold<double>(0, (sum, item) => sum + (item.speed ?? 0));
+    final options = _options;
+
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _addByLink,
+        icon: const Icon(Icons.add_link),
+        label: const Text('Añadir enlace'),
+        backgroundColor: Palette.accent,
+        foregroundColor: Palette.onAccent,
+      ),
+      body: RefreshIndicator(
+        onRefresh: _reload,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          // Room for the floating button over the last row.
+          padding: const EdgeInsets.only(bottom: 96),
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+              child: Panel(
+                padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // The counts are the filters: a tap shows only those, another tap shows all.
+                    Row(
+                      children: [
+                        _Stat(
+                          count: counts['downloading'] ?? 0,
+                          label: 'Descargando',
+                          color: Palette.accent,
+                          selected: filter == 'downloading',
+                          onTap: () => setState(() => _filter = filter == 'downloading' ? null : 'downloading'),
+                        ),
+                        _Stat(
+                          count: counts['queued'] ?? 0,
+                          label: 'En cola',
+                          selected: filter == 'queued',
+                          onTap: () => setState(() => _filter = filter == 'queued' ? null : 'queued'),
+                        ),
+                        _Stat(
+                          count: paused,
+                          label: 'En pausa',
+                          selected: filter == 'paused',
+                          onTap: () => setState(() => _filter = filter == 'paused' ? null : 'paused'),
+                        ),
+                        _Stat(
+                          count: failed,
+                          label: 'Fallidas',
+                          color: failed > 0 ? Palette.danger : null,
+                          selected: filter == 'failed',
+                          onTap: () => setState(() => _filter = filter == 'failed' ? null : 'failed'),
+                        ),
+                      ],
                     ),
-                    onTap: _options == null ? null : _setSpeed,
-                  ),
-                ],
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                FilledButton.icon(onPressed: _addByLink, icon: const Icon(Icons.add_link), label: const Text('Añadir por enlace')),
-                OutlinedButton.icon(
-                  onPressed: () => _act(() => _api.post('/downloads/pause-all'), done: 'En pausa'),
-                  icon: const Icon(Icons.pause),
-                  label: const Text('Pausar todo'),
-                ),
-                OutlinedButton.icon(
-                  onPressed: () => _act(() => _api.post('/downloads/resume-all'), done: 'Reanudadas'),
-                  icon: const Icon(Icons.play_arrow),
-                  label: const Text('Reanudar todo'),
-                ),
-                if (failed > 0)
-                  OutlinedButton.icon(
-                    onPressed: () => _act(() => _api.post('/downloads/retry-all'), done: 'En cola otra vez'),
-                    icon: const Icon(Icons.refresh),
-                    label: Text('Reintentar $failed'),
-                  ),
-                if (failed > 0)
-                  OutlinedButton.icon(
-                    onPressed: () async {
-                      if (await confirm(context, 'Quitar $failed fallidas', body: 'Salen de las descargas; se pueden volver a pedir.', action: 'Quitar')) {
-                        await _act(() => _api.post('/downloads/discard-failed', {'ids': failedIds}), done: 'Fallidas quitadas');
-                      }
-                    },
-                    icon: const Icon(Icons.playlist_remove),
-                    label: const Text('Quitar fallidas'),
-                  ),
-                if (activeIds.isNotEmpty)
-                  OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(foregroundColor: Palette.danger),
-                    onPressed: () async {
-                      if (await confirm(context, 'Vaciar la cola', body: 'Se cancelan ${activeIds.length} descargas y se borran sus archivos a medias.', action: 'Vaciar', danger: true)) {
-                        await _act(() => _api.post('/downloads/cancel', {'ids': activeIds}), done: 'Cola vacía');
-                      }
-                    },
-                    icon: const Icon(Icons.clear_all),
-                    label: const Text('Vaciar cola'),
-                  ),
-              ],
-            ),
-          ),
-          const SectionTitle('En la cola'),
-          if (all != null && all.isNotEmpty)
-            SizedBox(
-              height: 40,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                children: [
-                  for (final (status, label) in const [
-                    (null, 'Todas'),
-                    ('downloading', 'Descargando'),
-                    ('queued', 'En cola'),
-                    ('paused', 'En pausa'),
-                    ('failed', 'Fallidas'),
-                  ])
-                    if (status == null || (counts[status] ?? 0) > 0)
+                    if (speed > 0)
                       Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: ChoiceChip(
-                          label: Text(status == null ? '$label ${all.length}' : '$label ${counts[status]}'),
-                          selected: filter == status,
-                          onSelected: (_) => setState(() => _filter = status),
+                        padding: const EdgeInsets.fromLTRB(8, 10, 8, 0),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.south, size: 16, color: Palette.accentInk),
+                            const SizedBox(width: 6),
+                            Text('${formatSpeed(speed)} en total', style: const TextStyle(fontSize: 13, color: Palette.textMuted)),
+                          ],
                         ),
                       ),
+                    const SizedBox(height: 10),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      child: Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          _SettingButton(
+                            icon: Icons.layers_outlined,
+                            text: options == null ? '—' : '${options.workers} a la vez',
+                            label: 'Descargas a la vez: ${options?.workers ?? '—'}. Cambiar',
+                            onTap: options == null ? null : _setWorkers,
+                          ),
+                          _SettingButton(
+                            icon: Icons.speed,
+                            text: options == null ? '—' : (options.speedLimit == 0 ? 'Sin límite' : '${options.speedLimit} KB/s'),
+                            label: 'Velocidad de cada descarga: ${options == null ? '—' : (options.speedLimit == 0 ? 'sin límite' : '${options.speedLimit} KB/s')}. Cambiar',
+                            onTap: options == null ? null : _setSpeed,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 8, 0),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      filter == null ? 'Todas las descargas' : const {'downloading': 'Descargando', 'queued': 'En cola', 'paused': 'En pausa', 'failed': 'Fallidas'}[filter]!,
+                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                  if (running > 0)
+                    IconButton(
+                      tooltip: 'Pausar todo',
+                      onPressed: () => _act(() => _api.post('/downloads/pause-all'), done: 'En pausa'),
+                      icon: const Icon(Icons.pause_circle_outline),
+                    ),
+                  if (paused > 0)
+                    IconButton(
+                      tooltip: 'Reanudar todo',
+                      onPressed: () => _act(() => _api.post('/downloads/resume-all'), done: 'Reanudadas'),
+                      icon: const Icon(Icons.play_circle_outline),
+                    ),
+                  if (failed > 0 || activeIds.isNotEmpty)
+                    PopupMenuButton<VoidCallback>(
+                      tooltip: 'Más acciones',
+                      onSelected: (action) => action(),
+                      itemBuilder: (_) => [
+                        if (failed > 0)
+                          PopupMenuItem(
+                            value: _retryFailed,
+                            child: ListTile(leading: const Icon(Icons.refresh), title: Text('Reintentar $failed fallidas')),
+                          ),
+                        if (failed > 0)
+                          PopupMenuItem(
+                            value: () => _discardFailed(failedIds),
+                            child: const ListTile(leading: Icon(Icons.playlist_remove), title: Text('Quitar las fallidas')),
+                          ),
+                        if (activeIds.isNotEmpty)
+                          PopupMenuItem(
+                            value: () => _emptyQueue(activeIds),
+                            child: const ListTile(
+                              leading: Icon(Icons.clear_all, color: Palette.danger),
+                              title: Text('Vaciar la cola', style: TextStyle(color: Palette.danger)),
+                            ),
+                          ),
+                      ],
+                    ),
                 ],
               ),
             ),
-          if (videos == null && _error == null) const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator())),
-          if (_error != null && videos == null)
-            CenteredMessage(_error!, icon: Icons.cloud_off_outlined, action: FilledButton(onPressed: _reload, child: const Text('Reintentar'))),
-          if (videos != null && videos.isEmpty) const CenteredMessage('No hay descargas pendientes.', icon: Icons.download_done),
-          if (videos != null)
-            for (final video in videos)
-              _DownloadRow(
-                video: video,
-                progress: _progress[video.id],
-                onPause: () => _act(() => _api.post('/downloads/${video.id}/pause')),
-                onResume: () => _act(() => _api.post('/downloads/${video.id}/resume')),
-                onRetry: () => _act(() => _api.post('/downloads/${video.id}/retry')),
-                onCancel: () async {
-                  if (await confirm(context, 'Quitar de la cola', body: video.title, action: 'Quitar', danger: true)) {
-                    await _act(() => _api.post('/downloads/cancel', {'ids': [video.id]}));
-                  }
-                },
-                onDiscard: () => _act(() => _api.post('/downloads/discard-failed', {'ids': [video.id]})),
-              ),
-        ],
+            if (videos == null && _error == null) const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator())),
+            if (_error != null && videos == null)
+              CenteredMessage(_error!, icon: Icons.cloud_off_outlined, action: FilledButton(onPressed: _reload, child: const Text('Reintentar'))),
+            if (videos != null && videos.isEmpty)
+              const CenteredMessage('No hay descargas pendientes. Añade un enlace o descarga lo último de tus canales.', icon: Icons.download_done),
+            if (videos != null)
+              for (final video in videos)
+                _DownloadRow(
+                  video: video,
+                  progress: _progress[video.id],
+                  onPause: () => _act(() => _api.post('/downloads/${video.id}/pause')),
+                  onResume: () => _act(() => _api.post('/downloads/${video.id}/resume')),
+                  onRetry: () => _act(() => _api.post('/downloads/${video.id}/retry')),
+                  onCancel: () async {
+                    if (await confirm(context, 'Quitar de la cola', body: video.title, action: 'Quitar', danger: true)) {
+                      await _act(() => _api.post('/downloads/cancel', {'ids': [video.id]}));
+                    }
+                  },
+                  onDiscard: () => _act(() => _api.post('/downloads/discard-failed', {'ids': [video.id]})),
+                ),
+          ],
+        ),
       ),
     );
   }
+}
+
+/// A count of the queue that filters it: big number, label under it.
+class _Stat extends StatelessWidget {
+  const _Stat({required this.count, required this.label, required this.selected, required this.onTap, this.color});
+
+  final int count;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) => Expanded(
+        child: Semantics(
+          button: true,
+          selected: selected,
+          label: '$count $label${selected ? ', filtro activo' : ''}',
+          excludeSemantics: true,
+          child: Material(
+            color: selected ? Palette.surface3 : Colors.transparent,
+            borderRadius: BorderRadius.circular(12),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: count == 0 && !selected ? null : onTap,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: Column(
+                  children: [
+                    Text('$count',
+                        style: TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w600,
+                          color: count == 0 ? Palette.textMuted : (color ?? Palette.text),
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        )),
+                    const SizedBox(height: 2),
+                    Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: Palette.textMuted)),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
+/// A setting of the downloads as a small grey button with its value.
+class _SettingButton extends StatelessWidget {
+  const _SettingButton({required this.icon, required this.text, required this.label, required this.onTap});
+
+  final IconData icon;
+  final String text;
+  final String label;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: label,
+        excludeSemantics: true,
+        child: Material(
+          color: Palette.surface2,
+          shape: const StadiumBorder(),
+          child: InkWell(
+            customBorder: const StadiumBorder(),
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 10, 14, 10),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, size: 18, color: Palette.textMuted),
+                  const SizedBox(width: 8),
+                  Text(text, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+                  const SizedBox(width: 4),
+                  const Icon(Icons.expand_more, size: 18, color: Palette.textMuted),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
 }
 
 class _DownloadRow extends StatelessWidget {
@@ -289,29 +432,47 @@ class _DownloadRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final api = context.read<Session>().api;
     final status = video.downloadStatus;
-    final (label, color) = switch (status) {
-      'downloading' => ('Descargando', Palette.accent),
-      'paused' => ('En pausa', Palette.textMuted),
-      'failed' => ('Falló', Palette.danger),
-      _ => ('En cola', Palette.textMuted),
+    final (label, color, icon) = switch (status) {
+      'downloading' => ('Descargando', Palette.accentInk, Icons.downloading),
+      'paused' => ('En pausa', Palette.textMuted, Icons.pause_circle_outline),
+      'failed' => ('Falló', Palette.danger, Icons.error_outline),
+      _ => ('En cola', Palette.textMuted, Icons.schedule),
     };
     final p = progress;
-    final details = p == null
-        ? ''
-        : [
-            '${formatBytes(p.done)} de ${formatBytes(p.total)}',
-            formatSpeed(p.speed),
-            formatEta(p.eta),
-          ].where((part) => part.isNotEmpty).join(' · ');
+    final fraction = p?.fraction;
+    final details = [
+      label,
+      if (fraction != null) '${(fraction * 100).floor()} %',
+      if (p != null && p.total != null) '${formatBytes(p.done)} de ${formatBytes(p.total)}',
+      if (p != null) formatSpeed(p.speed),
+      if (p != null) formatEta(p.eta),
+    ].where((part) => part.isNotEmpty).join(' · ');
+    // The main action of each state, at hand; the others in the menu.
+    final (String tip, IconData mainIcon, VoidCallback mainAction) = switch (status) {
+      'paused' => ('Reanudar', Icons.play_arrow, onResume),
+      'failed' => ('Reintentar', Icons.refresh, onRetry),
+      _ => ('Pausar', Icons.pause, onPause),
+    };
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 6, 8, 6),
+      padding: const EdgeInsets.fromLTRB(16, 8, 4, 8),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-            width: 112,
+            width: 120,
             child: ClipRRect(
               borderRadius: BorderRadius.circular(8),
-              child: AspectRatio(aspectRatio: 16 / 9, child: NetImage(api.image(video.thumbnail))),
+              child: AspectRatio(
+                aspectRatio: 16 / 9,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    NetImage(api.image(video.thumbnail)),
+                    if (status != 'downloading') Container(color: Colors.black.withValues(alpha: 0.35)),
+                    if (status != 'downloading') Center(child: Icon(icon, color: Colors.white, size: 28)),
+                  ],
+                ),
+              ),
             ),
           ),
           const SizedBox(width: 12),
@@ -319,26 +480,27 @@ class _DownloadRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(video.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13)),
+                Text(video.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, height: 1.3)),
+                if (video.channelTitle != null)
+                  Text(video.channelTitle!, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: Palette.textMuted)),
+                const SizedBox(height: 6),
+                if (status == 'downloading')
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(99),
+                    child: LinearProgressIndicator(value: fraction, minHeight: 4),
+                  ),
                 const SizedBox(height: 4),
-                Row(children: [StatusChip(label, color: color)]),
-                if (status == 'downloading') ...[
-                  const SizedBox(height: 6),
-                  LinearProgressIndicator(value: p?.fraction),
-                  if (details.isNotEmpty)
-                    Padding(padding: const EdgeInsets.only(top: 4), child: Text(details, style: const TextStyle(fontSize: 11, color: Palette.textMuted))),
-                ],
+                Text(details, maxLines: 2, style: TextStyle(fontSize: 12, color: status == 'downloading' ? Palette.text : color)),
               ],
             ),
           ),
+          IconButton(tooltip: tip, onPressed: mainAction, icon: Icon(mainIcon)),
           PopupMenuButton<VoidCallback>(
+            tooltip: 'Más',
             onSelected: (action) => action(),
             itemBuilder: (_) => [
-              if (status == 'queued' || status == 'downloading') PopupMenuItem(value: onPause, child: const Text('Pausar')),
-              if (status == 'paused') PopupMenuItem(value: onResume, child: const Text('Reanudar')),
-              if (status == 'failed') PopupMenuItem(value: onRetry, child: const Text('Reintentar')),
               if (status == 'failed') PopupMenuItem(value: onDiscard, child: const Text('Quitar de las descargas')),
-              if (status != 'failed') PopupMenuItem(value: onCancel, child: const Text('Cancelar')),
+              if (status != 'failed') PopupMenuItem(value: onCancel, child: const Text('Cancelar y borrar lo descargado')),
             ],
           ),
         ],

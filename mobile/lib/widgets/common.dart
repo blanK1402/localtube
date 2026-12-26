@@ -271,3 +271,36 @@ Future<bool> confirm(BuildContext context, String title, {String? body, String a
   );
   return answer ?? false;
 }
+
+/// A filter chip as YouTube's: grey when off, the light text colour when on.
+class FilterPill extends StatelessWidget {
+  const FilterPill({super.key, required this.label, required this.selected, required this.onTap});
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        selected: selected,
+        child: Material(
+          color: selected ? Palette.text : Palette.surface2,
+          shape: const StadiumBorder(),
+          child: InkWell(
+            customBorder: const StadiumBorder(),
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              child: Center(
+                widthFactor: 1,
+                child: Text(
+                  label,
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: selected ? Palette.bg : Palette.text),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+}

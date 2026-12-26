@@ -58,7 +58,10 @@ class _OfflineChipState extends State<OfflineChip> {
           children: [
             Icon(Icons.wifi_off, size: 16, color: Palette.accentInk),
             SizedBox(width: 6),
-            Text('Sin internet', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Palette.accentInk)),
+            Text(
+              'Sin internet',
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Palette.accentInk),
+            ),
           ],
         ),
       ),
@@ -72,18 +75,18 @@ class AppTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 30,
-            height: 21,
-            decoration: BoxDecoration(color: Palette.accent, borderRadius: BorderRadius.circular(6)),
-            child: const Icon(Icons.play_arrow_rounded, size: 18, color: Palette.onAccent),
-          ),
-          const SizedBox(width: 8),
-          const Text('LocalTube', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -0.5)),
-        ],
-      );
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Container(
+        width: 30,
+        height: 21,
+        decoration: BoxDecoration(color: Palette.accent, borderRadius: BorderRadius.circular(6)),
+        child: const Icon(Icons.play_arrow_rounded, size: 18, color: Palette.onAccent),
+      ),
+      const SizedBox(width: 8),
+      const Text('LocalTube', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: -0.5)),
+    ],
+  );
 }
 
 /// Inicio: what is new from the followed channels, what was left halfway, then the account's feed
@@ -123,12 +126,38 @@ class _VideosScreenState extends State<VideosScreen> {
   /// The order of the feed: the same through its pages, a new one on each refresh.
   int _seed = Random().nextInt(1 << 31);
 
+  /// The chip picked above the feed, as YouTube's: `all`, `recent`, `watched`, `long`, or `cat:<name>`.
+  String _chip = 'all';
+
+  /// The most common categories, as chips after the fixed ones.
+  List<String> _categories = const [];
+
+  /// Each reload is a new generation: a page of an older one that arrives late is dropped.
+  int _generation = 0;
+
   @override
   void initState() {
     super.initState();
     _scroll.addListener(() {
       if (_scroll.position.pixels > _scroll.position.maxScrollExtent - 800) _more();
     });
+    _reload();
+    _loadCategories();
+  }
+
+  Future<void> _loadCategories() async {
+    try {
+      final list = await context.read<Session>().api.get('/videos/categories', query: {'limit': '10'}) as List;
+      if (mounted) setState(() => _categories = list.whereType<String>().where((name) => name.isNotEmpty).toList());
+    } catch (_) {
+      // Without categories the fixed chips stay.
+    }
+  }
+
+  void _pick(String chip) {
+    if (chip == _chip) return;
+    setState(() => _chip = chip);
+    if (_scroll.hasClients) _scroll.jumpTo(0);
     _reload();
   }
 
@@ -141,27 +170,27 @@ class _VideosScreenState extends State<VideosScreen> {
   }
 
   Future<void> _reload() async {
+    _generation++;
     _videos.clear();
     _end = false;
     _error = null;
+    _loading = false;
     _seed = Random().nextInt(1 << 31);
     final userId = context.read<Session>().user!.id;
     unawaited(_loadRow(_continue, '/users/$userId/watched-videos/continue', {'limit': '12'}));
-    unawaited(_loadRow(_fresh, '/videos', {
-      'followed_by': '$userId',
-      'unwatched_by': '$userId',
-      'status': 'ready',
-      'format': 'video',
-      'sort': 'date',
-      'limit': '16',
-    }));
-    unawaited(_loadRow(_shorts, '/videos/feed', {
-      'user_id': '$userId',
-      'format': 'short',
-      'status': 'ready',
-      'seed': '$_seed',
-      'limit': '20',
-    }));
+    unawaited(
+      _loadRow(_fresh, '/videos', {
+        'followed_by': '$userId',
+        'unwatched_by': '$userId',
+        'status': 'ready',
+        'format': 'video',
+        'sort': 'date',
+        'limit': '16',
+      }),
+    );
+    unawaited(
+      _loadRow(_shorts, '/videos/feed', {'user_id': '$userId', 'format': 'short', 'status': 'ready', 'seed': '$_seed', 'limit': '20'}),
+    );
     await _more();
   }
 
@@ -170,37 +199,59 @@ class _VideosScreenState extends State<VideosScreen> {
     try {
       final list = await context.read<Session>().api.get(path, query: query) as List;
       if (!mounted) return;
-      setState(() => row
-        ..clear()
-        ..addAll(list.map((item) => Video.fromJson(item as Map<String, dynamic>)).where((video) => video.ready)));
+      setState(
+        () => row
+          ..clear()
+          ..addAll(list.map((item) => Video.fromJson(item as Map<String, dynamic>)).where((video) => video.ready)),
+      );
     } catch (_) {}
+  }
+
+  /// The request of the next page, by the search or the chip picked.
+  (String, Map<String, String>) _pageRequest(int userId) {
+    final page = {'status': 'ready', 'limit': '$_page', 'skip': '${_videos.length}'};
+    // A search lists by relevance, Shorts included.
+    if (_query.isNotEmpty) return ('/videos', {...page, 'sort': 'relevance', 'q': _query});
+    switch (_chip) {
+      case 'recent':
+        return ('/videos', {...page, 'format': 'video', 'sort': 'date'});
+      case 'watched':
+        return ('/users/$userId/watches', {'limit': '100'});
+    }
+    // The home is the account's feed, as YouTube's: unwatched videos mixed at random, weighted by
+    // how much each channel is watched, so one channel's batch of downloads does not fill a screen.
+    return (
+      '/videos/feed',
+      {
+        ...page,
+        'format': 'video',
+        'user_id': '$userId',
+        'seed': '$_seed',
+        if (_chip == 'long') 'duration': 'long',
+        if (_chip.startsWith('cat:')) 'category': _chip.substring(4),
+      },
+    );
   }
 
   Future<void> _more() async {
     if (_loading || _end) return;
+    final generation = _generation;
     setState(() => _loading = true);
     final api = context.read<Session>().api;
+    final (path, query) = _pageRequest(context.read<Session>().user!.id);
     try {
-      // The home is the account's feed, as YouTube's: unwatched videos mixed at random, weighted by
-      // how much each channel is watched, so one channel's batch of downloads does not fill a screen.
-      // A search lists by relevance, Shorts included.
-      final list = await api.get(_query.isEmpty ? '/videos/feed' : '/videos', query: {
-        'status': 'ready',
-        if (_query.isEmpty) ...{'format': 'video', 'user_id': '${context.read<Session>().user!.id}', 'seed': '$_seed'},
-        if (_query.isNotEmpty) ...{'sort': 'relevance', 'q': _query},
-        'limit': '$_page',
-        'skip': '${_videos.length}',
-      }) as List;
-      if (!mounted) return;
+      final list = await api.get(path, query: query) as List;
+      if (!mounted || generation != _generation) return;
       setState(() {
-        _videos.addAll(list.map((item) => Video.fromJson(item as Map<String, dynamic>)));
-        _end = list.length < _page;
+        _videos.addAll(list.map((item) => Video.fromJson(item as Map<String, dynamic>)).where((video) => video.ready));
+        // The watched list comes in one page.
+        _end = path.endsWith('/watches') || list.length < _page;
         _error = null;
       });
     } catch (error) {
-      if (mounted) setState(() => _error = '$error');
+      if (mounted && generation == _generation) setState(() => _error = '$error');
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted && generation == _generation) setState(() => _loading = false);
     }
   }
 
@@ -228,44 +279,81 @@ class _VideosScreenState extends State<VideosScreen> {
     return published != null && DateTime.now().difference(published).inDays < 3 ? 'NUEVO' : null;
   }
 
+  Widget _chips() {
+    final chips = <(String, String)>[
+      ('all', 'Todo'),
+      ('recent', 'Recientes'),
+      ('watched', 'Vistos'),
+      ('long', 'Más de 20 min'),
+      for (final name in _categories) ('cat:$name', name),
+    ];
+    return SizedBox(
+      height: 48,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
+        itemCount: chips.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
+        itemBuilder: (context, index) {
+          final (id, label) = chips[index];
+          return FilterPill(label: label, selected: _chip == id, onTap: () => _pick(id));
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final home = _query.isEmpty;
-    return Scaffold(
-      appBar: _searching
-          ? AppBar(
-              leading: IconButton(tooltip: 'Cerrar la búsqueda', icon: const Icon(Icons.arrow_back), onPressed: _closeSearch),
-              title: TextField(
-                controller: _searchField,
-                autofocus: true,
-                textInputAction: TextInputAction.search,
-                decoration: const InputDecoration(hintText: 'Buscar en tus videos', isDense: true),
-                onChanged: _search,
-              ),
-            )
-          : AppBar(
-              title: const AppTitle(),
-              actions: [
-                const OfflineChip(),
-                IconButton(tooltip: 'Buscar', icon: const Icon(Icons.search), onPressed: () => setState(() => _searching = true)),
-              ],
+    final searching = _query.isNotEmpty;
+    // The rows and the Shorts shelf belong to the plain home, as YouTube shows them only under "Todo".
+    final home = !searching && _chip == 'all';
+    final SliverAppBar bar = _searching
+        ? SliverAppBar(
+            pinned: true,
+            leading: IconButton(tooltip: 'Cerrar la búsqueda', icon: const Icon(Icons.arrow_back), onPressed: _closeSearch),
+            title: TextField(
+              controller: _searchField,
+              autofocus: true,
+              textInputAction: TextInputAction.search,
+              decoration: const InputDecoration(hintText: 'Buscar en tus videos', isDense: true),
+              onChanged: _search,
             ),
+          )
+        : SliverAppBar(
+            // As YouTube's: the bar and its chips hide while scrolling down and come back on the way up.
+            floating: true,
+            snap: true,
+            title: const AppTitle(),
+            actions: [
+              const OfflineChip(),
+              IconButton(tooltip: 'Buscar', icon: const Icon(Icons.search), onPressed: () => setState(() => _searching = true)),
+            ],
+            bottom: PreferredSize(preferredSize: const Size.fromHeight(48), child: _chips()),
+          );
+    return Scaffold(
       body: RefreshIndicator(
         onRefresh: _reload,
+        edgeOffset: MediaQuery.paddingOf(context).top + kToolbarHeight + (_searching ? 0 : 48),
         child: CustomScrollView(
           controller: _scroll,
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
+            bar,
             if (home && _fresh.isNotEmpty)
               SliverToBoxAdapter(
                 child: VideoRail(title: 'Nuevo de tus suscripciones', videos: _fresh, badge: 'NUEVO', onMore: widget.onOpenSubscriptions),
               ),
-            if (home && _continue.isNotEmpty) SliverToBoxAdapter(child: VideoRail(title: 'Seguir viendo', videos: _continue)),
+            if (home && _continue.isNotEmpty)
+              SliverToBoxAdapter(
+                child: VideoRail(title: 'Seguir viendo', videos: _continue),
+              ),
             if (home && (_fresh.isNotEmpty || _continue.isNotEmpty)) const SliverToBoxAdapter(child: SectionTitle('Para ti')),
             if (!home) const SliverToBoxAdapter(child: SizedBox(height: 8)),
             if (home && _shorts.isNotEmpty) ...[
               VideoFeedSliver(videos: _videos.take(_shelfAfter).toList(), badgeFor: _badge),
-              SliverToBoxAdapter(child: ShortsShelf(videos: _shorts, onMore: widget.onOpenShorts)),
+              SliverToBoxAdapter(
+                child: ShortsShelf(videos: _shorts, onMore: widget.onOpenShorts),
+              ),
               VideoFeedSliver(videos: _videos.skip(_shelfAfter).toList(), badgeFor: _badge),
             ] else
               VideoFeedSliver(videos: _videos, badgeFor: _badge),
@@ -275,16 +363,28 @@ class _VideosScreenState extends State<VideosScreen> {
                 child: _loading
                     ? const Center(child: CircularProgressIndicator())
                     : _error != null
-                        ? CenteredMessage(_error!, icon: Icons.cloud_off_outlined, action: FilledButton(onPressed: _reload, child: const Text('Reintentar')))
-                        : _videos.isEmpty
-                            ? CenteredMessage(home ? 'Ya viste todo lo descargado. Lo nuevo aparecerá aquí.' : 'Nada coincide con «$_query».',
-                                icon: home ? Icons.video_library_outlined : Icons.search_off)
-                            : const SizedBox.shrink(),
+                    ? CenteredMessage(
+                        _error!,
+                        icon: Icons.cloud_off_outlined,
+                        action: FilledButton(onPressed: _reload, child: const Text('Reintentar')),
+                      )
+                    : _videos.isEmpty
+                    ? CenteredMessage(_emptyText, icon: searching ? Icons.search_off : Icons.video_library_outlined)
+                    : const SizedBox.shrink(),
               ),
             ),
           ],
         ),
       ),
     );
+  }
+
+  String get _emptyText {
+    if (_query.isNotEmpty) return 'Nada coincide con «$_query».';
+    return switch (_chip) {
+      'all' => 'Ya viste todo lo descargado. Lo nuevo aparecerá aquí.',
+      'watched' => 'Aún no has visto ningún video.',
+      _ => 'No hay videos con este filtro.',
+    };
   }
 }

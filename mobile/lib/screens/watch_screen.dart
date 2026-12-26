@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:media_kit/media_kit.dart' show Player;
 import 'package:provider/provider.dart';
 
 import '../api/models.dart';
@@ -56,6 +57,7 @@ class _WatchLayerState extends State<WatchLayer> {
     final open = _watch.request != null && _watch.expanded;
     if (open && _guard == null) {
       final guard = PageRouteBuilder<void>(
+        settings: const RouteSettings(name: _guardName),
         opaque: false,
         transitionDuration: Duration.zero,
         reverseTransitionDuration: Duration.zero,
@@ -104,14 +106,14 @@ class _WatchLayerState extends State<WatchLayer> {
   }
 }
 
-/// Leaves full screen if it is on; otherwise closes the watch page.
+/// Leaves full screen if it is on; otherwise shrinks the watch page into the mini player.
 void leaveWatchPage(BuildContext context) {
   final size = MediaQuery.sizeOf(context);
   if (size.width > size.height) {
     exitFullscreen();
     return;
   }
-  context.read<WatchController>().close();
+  context.read<WatchController>().collapse();
 }
 
 /// Back upright, as the player's own button does it.
@@ -119,6 +121,33 @@ void exitFullscreen() {
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   Future.delayed(const Duration(seconds: 1), () => SystemChrome.setPreferredOrientations([]));
+}
+
+/// The name of the route that keeps the system's back for the watch page.
+const _guardName = 'watch-guard';
+
+/// How many pages the app's navigator holds, the watch page's own route aside: on the first one
+/// the bottom bar shows, and the mini player sits above it.
+final appRouteDepth = ValueNotifier<int>(0);
+
+/// Counts the pages of the app's navigator into [appRouteDepth].
+class RouteDepthObserver extends NavigatorObserver {
+  static bool _counts(Route<dynamic> route) => route.settings.name != _guardName && route is PageRoute;
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    if (_counts(route)) appRouteDepth.value++;
+  }
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    if (_counts(route)) appRouteDepth.value--;
+  }
+
+  @override
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    if (_counts(route)) appRouteDepth.value--;
+  }
 }
 
 /// The page as the only entry of the layer's navigator: not modal, so it blocks nothing it does not
@@ -132,7 +161,13 @@ class _SurfaceRoute extends OverlayRoute<void> {
   Iterable<OverlayEntry> createOverlayEntries() => [OverlayEntry(builder: builder, maintainState: true)];
 }
 
-/// The player on top (the whole screen on its side), then the video's data and what comes next.
+/// The height of the mini player, and of the app's bottom bar under it.
+const _miniHeight = 64.0;
+const _bottomBarHeight = 64.0;
+
+/// The player on top (the whole screen on its side), then the video's data and what comes next. Dragged
+/// down, or with its chevron, it shrinks into YouTube's mini player over the bottom bar: the picture,
+/// the title, play and close, and the progress under them; a tap or a drag up opens it again.
 class WatchPage extends StatefulWidget {
   const WatchPage({super.key});
 
@@ -140,9 +175,71 @@ class WatchPage extends StatefulWidget {
   State<WatchPage> createState() => _WatchPageState();
 }
 
-class _WatchPageState extends State<WatchPage> {
+class _WatchPageState extends State<WatchPage> with SingleTickerProviderStateMixin {
   /// One key per video: the player keeps its state wherever the layout puts it.
   final _players = <int, GlobalKey>{};
+
+  /// 1: the whole page; 0: the mini player.
+  late final AnimationController _open = AnimationController(vsync: this, duration: const Duration(milliseconds: 260), value: 1);
+  late final WatchController _watch = context.read<WatchController>();
+
+  /// How far the page travels between the two, for a drag.
+  double _travel = 1;
+  bool _dragging = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _watch.addListener(_follow);
+    _open.addListener(_redraw);
+    appRouteDepth.addListener(_redraw);
+  }
+
+  void _redraw() => setState(() {});
+
+  @override
+  void dispose() {
+    appRouteDepth.removeListener(_redraw);
+    _watch.removeListener(_follow);
+    _open.dispose();
+    super.dispose();
+  }
+
+  /// Follows the controller: a new video or the back button opens or shrinks the page.
+  void _follow() {
+    if (_dragging) return;
+    final target = _watch.expanded ? 1.0 : 0.0;
+    if (_open.value != target) _open.animateTo(target, curve: Curves.easeOutCubic);
+  }
+
+  void _dragStart(DragStartDetails _) {
+    if (_landscape) return;
+    _dragging = true;
+    _open.stop();
+  }
+
+  void _dragUpdate(DragUpdateDetails details) {
+    if (!_dragging) return;
+    _open.value = (_open.value - details.delta.dy / _travel).clamp(0.0, 1.0);
+  }
+
+  void _dragEnd(DragEndDetails details) {
+    if (!_dragging) return;
+    _dragging = false;
+    final velocity = details.primaryVelocity ?? 0;
+    final expand = velocity.abs() > 500 ? velocity < 0 : _open.value > 0.5;
+    _open.animateTo(expand ? 1 : 0, curve: Curves.easeOutCubic);
+    if (expand) {
+      _watch.expand();
+    } else {
+      _watch.collapse();
+    }
+  }
+
+  bool get _landscape {
+    final size = MediaQuery.sizeOf(context);
+    return size.width > size.height;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -153,36 +250,100 @@ class _WatchPageState extends State<WatchPage> {
     final playerKey = _players.putIfAbsent(watch.serial, GlobalKey.new);
     final media = MediaQuery.of(context);
     final size = media.size;
-    final landscape = size.width > size.height;
+    // On its side the open page is the player alone, on the whole screen; the mini player stays one.
+    final landscape = size.width > size.height && watch.expanded;
+    final t = landscape ? 1.0 : _open.value;
     final top = landscape ? 0.0 : media.padding.top;
-    final playerRect = landscape
-        ? Offset.zero & size
-        : Rect.fromLTWH(0, top, size.width, min(size.width * 9 / 16, size.height * 0.4));
 
-    return Scaffold(
-      backgroundColor: landscape ? Colors.black : Palette.bg,
-      body: Stack(
+    final fullPlayer = landscape ? Offset.zero & size : Rect.fromLTWH(0, top, size.width, min(size.width * 9 / 16, size.height * 0.4));
+    final barGap = appRouteDepth.value <= 1 ? _bottomBarHeight : 0.0;
+    final mini = Rect.fromLTWH(0, size.height - media.padding.bottom - barGap - _miniHeight, size.width, _miniHeight);
+    final miniPlayer = Rect.fromLTWH(mini.left, mini.top, _miniHeight * 16 / 9, _miniHeight);
+    _travel = max(1, mini.top);
+
+    final page = Rect.lerp(mini, Offset.zero & size, t)!;
+    final player = Rect.lerp(miniPlayer, fullPlayer, t)!;
+    final collapsed = t == 0;
+
+    return GestureDetector(
+      onVerticalDragStart: _dragStart,
+      onVerticalDragUpdate: _dragUpdate,
+      onVerticalDragEnd: _dragEnd,
+      child: Stack(
         children: [
-          Positioned(left: 0, right: 0, top: 0, height: top, child: const ColoredBox(color: Colors.black)),
           Positioned.fromRect(
-            rect: Rect.fromLTRB(0, playerRect.bottom, size.width, size.height),
-            child: landscape
-                ? const SizedBox.shrink()
-                : WatchDetails(key: ValueKey(watch.serial), request: request, video: watch.video),
+            rect: page,
+            child: ScaffoldMessenger(
+              child: Scaffold(
+                backgroundColor: landscape ? Colors.black : (collapsed ? Palette.surface : Palette.bg),
+                body: Stack(
+                  children: [
+                    // The details fade in as the page opens; the mini player's row fades out.
+                    if (t > 0 && !landscape)
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        top: fullPlayer.bottom,
+                        height: size.height - fullPlayer.bottom,
+                        child: Opacity(
+                          opacity: Curves.easeIn.transform(t),
+                          child: IgnorePointer(
+                            ignoring: t < 1,
+                            child: WatchDetails(key: ValueKey(watch.serial), request: request, video: watch.video),
+                          ),
+                        ),
+                      ),
+                    if (t < 1)
+                      Positioned(
+                        left: miniPlayer.width,
+                        right: 0,
+                        top: 0,
+                        height: _miniHeight,
+                        child: Opacity(
+                          opacity: (1 - t * 3).clamp(0.0, 1.0),
+                          child: _MiniBar(request: request, player: watch.player, onOpen: _watch.expand, onClose: _watch.close),
+                        ),
+                      ),
+                    if (t < 1)
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        top: _miniHeight - 2,
+                        height: 2,
+                        child: Opacity(opacity: (1 - t * 3).clamp(0.0, 1.0), child: _MiniProgress(player: watch.player)),
+                      ),
+                  ],
+                ),
+              ),
+            ),
           ),
+          if (!landscape && t > 0) Positioned(left: 0, right: 0, top: 0, height: top * t, child: const ColoredBox(color: Colors.black)),
           Positioned.fromRect(
-            rect: playerRect,
+            rect: player,
             child: MediaQuery.removePadding(
               context: context,
               removeTop: !landscape,
               removeBottom: !landscape,
-              child: PlaybackView(
-                key: playerKey,
-                request: request,
-                onBack: () => leaveWatchPage(context),
-                backIcon: landscape ? Icons.arrow_back : Icons.keyboard_arrow_down,
-                onPlayer: watch.attach,
-                onEnded: watch.playNext,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  PlaybackView(
+                    key: playerKey,
+                    request: request,
+                    compact: t < 1,
+                    onBack: () => leaveWatchPage(context),
+                    backIcon: landscape ? Icons.arrow_back : Icons.keyboard_arrow_down,
+                    onPlayer: watch.attach,
+                    onEnded: watch.playNext,
+                  ),
+                  // In the mini player the picture opens the page.
+                  if (collapsed)
+                    Semantics(
+                      button: true,
+                      label: 'Abrir el video',
+                      child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: _watch.expand),
+                    ),
+                ],
               ),
             ),
           ),
@@ -190,6 +351,76 @@ class _WatchPageState extends State<WatchPage> {
       ),
     );
   }
+}
+
+/// The mini player's row: the title and channel (a tap opens the page), play or pause, and close.
+class _MiniBar extends StatelessWidget {
+  const _MiniBar({required this.request, required this.player, required this.onOpen, required this.onClose});
+
+  final PlayRequest request;
+  final Player? player;
+  final VoidCallback onOpen;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) => Row(
+        children: [
+          Expanded(
+            child: InkWell(
+              onTap: onOpen,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(request.title, maxLines: 1, overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+                    if (request.subtitle != null)
+                      Text(request.subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 12, color: Palette.textMuted)),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          StreamBuilder<bool>(
+            stream: player?.stream.playing,
+            initialData: player?.state.playing ?? false,
+            builder: (context, snapshot) {
+              final playing = snapshot.data ?? false;
+              return IconButton(
+                tooltip: playing ? 'Pausar' : 'Reproducir',
+                onPressed: player?.playOrPause,
+                icon: Icon(playing ? Icons.pause : Icons.play_arrow),
+              );
+            },
+          ),
+          IconButton(tooltip: 'Cerrar', onPressed: onClose, icon: const Icon(Icons.close)),
+        ],
+      );
+}
+
+/// The thin line of how far it played, under the mini player.
+class _MiniProgress extends StatelessWidget {
+  const _MiniProgress({required this.player});
+
+  final Player? player;
+
+  @override
+  Widget build(BuildContext context) => StreamBuilder<Duration>(
+        stream: player?.stream.position,
+        builder: (context, snapshot) {
+          final total = player?.state.duration.inMilliseconds ?? 0;
+          final done = snapshot.data?.inMilliseconds ?? 0;
+          return LinearProgressIndicator(
+            value: total > 0 ? (done / total).clamp(0.0, 1.0) : 0,
+            minHeight: 2,
+            backgroundColor: Colors.transparent,
+            color: Palette.accent,
+          );
+        },
+      );
 }
 
 /// Under the player: the title (a tap shows the description), the channel and its subscribe
@@ -318,7 +549,7 @@ class _WatchDetailsState extends State<WatchDetails> {
     final video = _video;
     final navigator = rootNavigatorKey.currentContext;
     if (video?.channelId == null || navigator == null) return;
-    context.read<WatchController>().close();
+    context.read<WatchController>().collapse();
     openChannel(navigator, video!.channelId!, name: video.channelTitle);
   }
 

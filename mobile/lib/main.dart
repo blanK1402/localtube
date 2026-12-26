@@ -51,6 +51,7 @@ class LocalTubeApp extends StatelessWidget {
     return MaterialApp(
       title: 'LocalTube',
       navigatorKey: rootNavigatorKey,
+      navigatorObservers: [RouteDepthObserver()],
       builder: (context, child) => WatchLayer(child: child!),
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),

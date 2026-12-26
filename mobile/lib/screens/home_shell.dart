@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../state/session.dart';
+import '../state/watch.dart';
 import 'account_screen.dart';
 import 'downloads_screen.dart';
 import 'shorts_screen.dart';
@@ -40,8 +41,13 @@ class _HomeShellState extends State<HomeShell> {
       (icon: Icons.person_outline, selected: Icons.person, label: 'Tú', page: const AccountScreen()),
     ];
     final index = _index.clamp(0, tabs.length - 1);
+    // The mini player sits over the bottom bar: the tabs end above it, so it hides nothing.
+    final mini = context.select<WatchController, bool>((watch) => watch.request != null && !watch.expanded);
     return Scaffold(
-      body: IndexedStack(index: index, children: [for (final tab in tabs) tab.page]),
+      body: Padding(
+        padding: EdgeInsets.only(bottom: mini ? 64 : 0),
+        child: IndexedStack(index: index, children: [for (final tab in tabs) tab.page]),
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: index,
         onDestinationSelected: (value) => setState(() => _index = value),

@@ -107,8 +107,9 @@ def _watches(db: Session) -> list[_Watch]:
 def _wants(watch: _Watch, fmt: VideoFormat | None) -> bool:
     if "all" in watch.kinds:
         return True
-    # A format that could not be told is taken as a long video.
-    return (fmt or VideoFormat.VIDEO).value in watch.kinds
+    # A format that could not be told is taken as a long video. A row read from the database has it as
+    # plain text, not as a VideoFormat: compared as text, both work.
+    return str(fmt or VideoFormat.VIDEO) in watch.kinds
 
 
 def read_feed(channel_id: str) -> list[VideoInfo]:
